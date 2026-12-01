@@ -68,10 +68,6 @@ export const menuGroups: MenuGroup[] = [
                         href: "/admin/data-alat-bahan",
                     },
                     {
-                        label: "Data Inventaris",
-                        href: "/admin/inventaris",
-                    },
-                    {
                         label: "Laboratorium",
                         href: "/admin/laboratorium",
                     },
@@ -86,6 +82,10 @@ export const menuGroups: MenuGroup[] = [
                     {
                         label: "Kategori",
                         href: "/admin/kategori",
+                    },
+                                        {
+                        label: "Data Inventaris",
+                        href: "/admin/inventaris",
                     },
                     {
                         label: "Data Surat",

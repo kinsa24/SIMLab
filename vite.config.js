@@ -6,13 +6,14 @@ import path from "path";
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
 
-    // Host HMR hanya dipasang bila VITE_DEV_HOST diisi (mis. saat `npm run dev`
-    // diakses dari perangkat lain di jaringan lokal). Kosong = perilaku bawaan.
+    // Dev server hanya mendengarkan di localhost secara bawaan. Isi VITE_DEV_HOST
+    // (mis. IP LAN komputer ini) bila `npm run dev` perlu diakses dari perangkat
+    // lain;  alamat itu juga dipakai untuk HMR agar tidak tertulis 0.0.0.0.
     const devHost = env.VITE_DEV_HOST;
 
     return {
         server: {
-            host: "0.0.0.0",
+            host: devHost || "localhost",
             port: 5173,
             ...(devHost ? { hmr: { host: devHost } } : {}),
         },

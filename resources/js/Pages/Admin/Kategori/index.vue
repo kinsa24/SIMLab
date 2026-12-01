@@ -56,7 +56,7 @@ const prefixTerkunci = computed(() => modalMode.value === "edit" && (editing.val
 
     <AdminLayout>
         <div class="font-sans space-y-6">
-            <PageHero breadcrumb="Master Data › Kategori" title="Data Kategori" subtitle="kelola kategori barang inventaris laboratorium.">
+            <PageHero breadcrumb="Master Data › Kategori" title="Data Kategori" subtitle="kelola kategori barang Alat dan Bahan laboratorium.">
                 <template #actions>
                     <HeroButton @click="openCreateModal"><Plus class="size-4" />Add Kategori</HeroButton>
                 </template>
