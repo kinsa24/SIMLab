@@ -10,6 +10,7 @@ import SecondaryButton from "@/Components/Button/SecondaryButton.vue";
 import AuditLabel from "@/Components/Audit/AuditLabel.vue";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/Select";
 import { useBarang, type JenisBarang, type Kategori, type Satuan, type Laboratorium } from "./composables/useBarang";
+import { validasiFoto } from "@/lib/foto";
 
 const props = defineProps<{
     open: boolean;
@@ -44,14 +45,31 @@ function pilihGambar(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
 
-    lepasPratinjau();
-    props.form.hapus_gambar = false;
-
     if (!file) {
+        lepasPratinjau();
+        props.form.hapus_gambar = false;
         props.form.gambar = null;
+        props.form.clearErrors("gambar");
         pratinjauGambar.value = props.gambarUrl;
         return;
     }
+
+    const pesan = validasiFoto(file);
+
+    if (pesan) {
+        // Jangan kirim file yang pasti ditolak server.
+        lepasPratinjau();
+        props.form.gambar = null;
+        props.form.hapus_gambar = false;
+        props.form.setError("gambar", pesan);
+        input.value = "";
+        pratinjauGambar.value = props.gambarUrl;
+        return;
+    }
+
+    lepasPratinjau();
+    props.form.hapus_gambar = false;
+    props.form.clearErrors("gambar");
 
     props.form.gambar = file;
     urlObjek = URL.createObjectURL(file);
@@ -62,6 +80,7 @@ function hapusGambar(): void {
     lepasPratinjau();
     props.form.gambar = null;
     props.form.hapus_gambar = true;
+    props.form.clearErrors("gambar");
     pratinjauGambar.value = null;
 
     if (inputGambar.value) {

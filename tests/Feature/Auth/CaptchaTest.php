@@ -135,7 +135,7 @@ class CaptchaTest extends TestCase
             'captcha' => $captcha,
         ]);
 
-        $response->assertRedirect(route('login', absolute: false));
-        $this->assertDatabaseHas('mahasiswas', ['identifier' => '2301999']);
+        $response->assertRedirect(route('verification.email', absolute: false));
+        $this->assertDatabaseHas('mahasiswas', ['identifier' => '2301999', 'email_verified_at' => null]);
     }
 }

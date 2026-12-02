@@ -19,6 +19,14 @@ const showPassword = ref(false);
 
 const isLockout = computed(() => /Terlalu banyak percobaan/.test(props.form.errors.identifier ?? ""));
 
+// Registrasi mandiri bisa menahan login sampai email diverifikasi; tawarkan
+// jalan pintas untuk mendaftar ulang (yang sekaligus mengirim ulang kode).
+const emailBelumDiverifikasi = computed(() =>
+    Object.values(props.form.errors).some(
+        (message) => typeof message === "string" && /belum diverifikasi/i.test(message),
+    ),
+);
+
 // Ringkasan error login ditampilkan dalam satu kotak di atas form,
 // bukan lagi di bawah masing-masing input.
 const loginErrors = computed(() => {
@@ -67,6 +75,12 @@ const loginErrors = computed(() => {
                 <p v-for="message in loginErrors" :key="message">{{ message }}</p>
             </div>
         </div>
+
+        <p v-if="emailBelumDiverifikasi" class="text-xs text-gray-500 sm:text-sm">
+            Belum menerima kode?
+            <Link href="/register" class="font-medium text-indigo-600 hover:text-indigo-500">Daftar ulang</Link>
+            untuk mengirim ulang kode verifikasi.
+        </p>
 
         <!-- NIM / Email -->
         <div class="relative">

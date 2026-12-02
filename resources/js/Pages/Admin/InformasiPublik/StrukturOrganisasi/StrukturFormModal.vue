@@ -9,6 +9,7 @@ import PrimaryButton from "@/Components/Button/PrimaryButton.vue";
 import SecondaryButton from "@/Components/Button/SecondaryButton.vue";
 import AuditLabel from "@/Components/Audit/AuditLabel.vue";
 import type { StrukturForm } from "./composables/useStruktur";
+import { validasiFoto } from "@/lib/foto";
 
 const props = defineProps<{
     open: boolean;
@@ -42,12 +43,27 @@ function pilihFoto(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     lepasPratinjauFoto();
-    props.form.foto = file;
 
-    if (file) {
-        objectUrlFoto = URL.createObjectURL(file);
-        pratinjauFoto.value = objectUrlFoto;
+    if (!file) {
+        props.form.foto = null;
+        props.form.clearErrors("foto");
+        return;
     }
+
+    const pesan = validasiFoto(file);
+
+    if (pesan) {
+        // Jangan kirim file yang pasti ditolak server.
+        props.form.foto = null;
+        props.form.setError("foto", pesan);
+        input.value = "";
+        return;
+    }
+
+    props.form.clearErrors("foto");
+    props.form.foto = file;
+    objectUrlFoto = URL.createObjectURL(file);
+    pratinjauFoto.value = objectUrlFoto;
 }
 
 watch(

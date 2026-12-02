@@ -37,6 +37,7 @@ class StrukturOrganisasiRequest extends FormRequest
             'foto.image' => 'Foto harus berupa gambar.',
             'foto.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto maksimal 5 MB.',
+            'foto.uploaded' => 'Foto gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil fotonya.',
         ];
     }
 }

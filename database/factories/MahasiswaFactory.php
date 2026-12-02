@@ -23,6 +23,8 @@ class MahasiswaFactory extends Factory
             'alamat' => fake()->address(),
             'password' => 'password',
             'is_active' => true,
+            // Akun buatan factory dianggap sudah terverifikasi.
+            'email_verified_at' => now(),
         ];
     }
 }

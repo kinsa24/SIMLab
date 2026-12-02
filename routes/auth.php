@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,16 @@ Route::get('login', [AuthenticatedSessionController::class, 'create'])
 
 Route::middleware('guest')->group(function () {
     Route::post('register', [RegisteredUserController::class, 'store']);
+
+    // Verifikasi email setelah registrasi mandiri.
+    Route::get('verifikasi-email', [EmailVerificationController::class, 'show'])
+        ->name('verification.email');
+    Route::post('verifikasi-email', [EmailVerificationController::class, 'verify'])
+        ->middleware('throttle:30,1')
+        ->name('verification.email.verify');
+    Route::post('kirim-ulang-verifikasi-email', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:30,1')
+        ->name('verification.email.resend');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:30,1');

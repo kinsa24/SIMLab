@@ -8,6 +8,7 @@ import AuditLabel from "@/Components/Audit/AuditLabel.vue";
 import TabNav from "../TabNav.vue";
 import type { TabKey } from "../tabs";
 import type { PengaturanMap } from "@/types/informasiPublik";
+import { validasiFoto } from "@/lib/foto";
 
 const props = defineProps<{
     pengaturan: PengaturanMap;
@@ -44,14 +45,31 @@ function pilihGambarTentang(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
 
-    lepasPratinjauTentang();
-    form.hapus_tentang_gambar = false;
-
     if (!file) {
-        pratinjauGambarTentang.value = props.tentangGambarUrl;
+        lepasPratinjauTentang();
+        form.hapus_tentang_gambar = false;
         form.tentang_gambar = null;
+        form.clearErrors("tentang_gambar");
+        pratinjauGambarTentang.value = props.tentangGambarUrl;
         return;
     }
+
+    const pesan = validasiFoto(file);
+
+    if (pesan) {
+        // Jangan kirim file yang pasti ditolak server.
+        lepasPratinjauTentang();
+        form.tentang_gambar = null;
+        form.hapus_tentang_gambar = false;
+        form.setError("tentang_gambar", pesan);
+        input.value = "";
+        pratinjauGambarTentang.value = props.tentangGambarUrl;
+        return;
+    }
+
+    lepasPratinjauTentang();
+    form.hapus_tentang_gambar = false;
+    form.clearErrors("tentang_gambar");
 
     form.tentang_gambar = file;
     urlPratinjauTentang = URL.createObjectURL(file);
@@ -62,6 +80,7 @@ function hapusGambarTentang(): void {
     lepasPratinjauTentang();
     form.tentang_gambar = null;
     form.hapus_tentang_gambar = true;
+    form.clearErrors("tentang_gambar");
     pratinjauGambarTentang.value = null;
 
     if (inputGambarTentang.value) {

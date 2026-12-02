@@ -101,9 +101,11 @@ class UpdatePengaturanLandingRequest extends FormRequest
             'hero_foto_baru.*.image' => 'Setiap foto hero harus berupa gambar.',
             'hero_foto_baru.*.mimes' => 'Foto hero harus berformat JPG, PNG, atau WEBP.',
             'hero_foto_baru.*.max' => 'Ukuran setiap foto hero maksimal 5 MB.',
+            'hero_foto_baru.*.uploaded' => 'Salah satu foto hero gagal diunggah. Kemungkinan ukurannya melebihi batas server; coba perkecil fotonya.',
             'tentang_gambar.image' => 'Gambar section Tentang harus berupa gambar.',
             'tentang_gambar.mimes' => 'Gambar section Tentang harus berformat JPG, PNG, atau WEBP.',
             'tentang_gambar.max' => 'Ukuran gambar section Tentang maksimal 5 MB.',
+            'tentang_gambar.uploaded' => 'Gambar section Tentang gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil gambarnya.',
         ];
     }
 }

@@ -90,6 +90,15 @@ abstract class Pengguna extends Authenticatable
     }
 
     /**
+     * Apakah email akun sudah terverifikasi. Role yang tidak punya alur
+     * registrasi mandiri (dosen) selalu dianggap terverifikasi.
+     */
+    public function emailTerverifikasi(): bool
+    {
+        return true;
+    }
+
+    /**
      * True bila model relasi ($type/$id) memang milik akun ini. Dipakai untuk
      * cek kepemilikan yang aman walau id mahasiswa dan dosen sama.
      */

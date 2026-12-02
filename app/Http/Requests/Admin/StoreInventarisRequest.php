@@ -24,8 +24,18 @@ class StoreInventarisRequest extends FormRequest
             'jumlah' => ['required', 'integer', 'min:1'],
             'laboratorium_id' => ['required', 'exists:laboratoriums,id'],
             'kondisi' => ['required', 'string', Rule::in(array_keys(Inventaris::KONDISI))],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'keterangan' => ['nullable', 'string', 'max:5000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'foto.uploaded' => 'Foto gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil fotonya.',
+            'foto.image' => 'Foto harus berupa gambar.',
+            'foto.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 5 MB.',
         ];
     }
 }

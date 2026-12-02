@@ -151,6 +151,9 @@ export function useCrudResource<T extends { id: number }, F extends Record<strin
         }
 
         form.post(config.urls.store, {
+            // File (mis. foto) harus dikirim sebagai multipart; jangan
+            // bergantung pada deteksi otomatis Inertia saja.
+            forceFormData: true,
             onSuccess: (page) => {
                 if (!flashFailed(page)) {
                     closeModal();

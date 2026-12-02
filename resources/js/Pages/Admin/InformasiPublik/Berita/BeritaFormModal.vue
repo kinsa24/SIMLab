@@ -10,6 +10,7 @@ import PrimaryButton from "@/Components/Button/PrimaryButton.vue";
 import SecondaryButton from "@/Components/Button/SecondaryButton.vue";
 import AuditLabel from "@/Components/Audit/AuditLabel.vue";
 import type { BeritaForm } from "./composables/useBerita";
+import { validasiFoto } from "@/lib/foto";
 
 type Option = { id: string; label: string };
 
@@ -47,12 +48,27 @@ function pilihFile(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     lepasPratinjauSampul();
-    props.form.gambar_sampul = file;
 
-    if (file) {
-        objectUrlSampul = URL.createObjectURL(file);
-        pratinjauSampul.value = objectUrlSampul;
+    if (!file) {
+        props.form.gambar_sampul = null;
+        props.form.clearErrors("gambar_sampul");
+        return;
     }
+
+    const pesan = validasiFoto(file);
+
+    if (pesan) {
+        // Jangan kirim file yang pasti ditolak server.
+        props.form.gambar_sampul = null;
+        props.form.setError("gambar_sampul", pesan);
+        input.value = "";
+        return;
+    }
+
+    props.form.clearErrors("gambar_sampul");
+    props.form.gambar_sampul = file;
+    objectUrlSampul = URL.createObjectURL(file);
+    pratinjauSampul.value = objectUrlSampul;
 }
 
 watch(

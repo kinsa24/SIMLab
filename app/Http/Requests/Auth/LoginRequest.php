@@ -168,18 +168,29 @@ class LoginRequest extends FormRequest
 
     /**
      * Pastikan akun user (dosen/mahasiswa) aktif; jika tidak, batalkan login.
+     * Mahasiswa juga harus sudah memverifikasi email.
      */
     private function pastikanAkunAktif(string $guard): void
     {
-        if (Auth::guard($guard)->user()?->is_active) {
-            return;
+        $user = Auth::guard($guard)->user();
+
+        if ($user === null || ! $user->is_active) {
+            Auth::guard($guard)->logout();
+
+            throw ValidationException::withMessages([
+                'identifier' => 'Akun ini tidak aktif. Hubungi admin.',
+            ]);
         }
 
-        Auth::guard($guard)->logout();
+        // Hanya akun mahasiswa yang punya alur verifikasi email; dosen/laboran
+        // selalu dianggap terverifikasi.
+        if ($user instanceof Mahasiswa && ! $user->emailTerverifikasi()) {
+            Auth::guard($guard)->logout();
 
-        throw ValidationException::withMessages([
-            'identifier' => 'Akun ini tidak aktif. Hubungi admin.',
-        ]);
+            throw ValidationException::withMessages([
+                'identifier' => 'Email belum diverifikasi. Cek kotak masuk email Anda atau daftar ulang.',
+            ]);
+        }
     }
 
     /**

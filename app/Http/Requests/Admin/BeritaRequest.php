@@ -43,6 +43,7 @@ class BeritaRequest extends FormRequest
             'gambar_sampul.image' => 'Gambar sampul harus berupa gambar.',
             'gambar_sampul.mimes' => 'Gambar sampul harus berformat JPG, PNG, atau WEBP.',
             'gambar_sampul.max' => 'Ukuran gambar sampul maksimal 5 MB.',
+            'gambar_sampul.uploaded' => 'Gambar sampul gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil gambarnya.',
         ];
     }
 }

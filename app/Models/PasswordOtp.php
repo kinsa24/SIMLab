@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_type
  * @property int $user_id
  * @property string $email
+ * @property string $purpose
  * @property string $otp_hash
  * @property int $attempts
  * @property Carbon $expires_at
@@ -21,10 +22,17 @@ use Illuminate\Support\Carbon;
  */
 class PasswordOtp extends Model
 {
+    /** OTP untuk lupa password. */
+    public const PURPOSE_RESET_PASSWORD = 'reset_password';
+
+    /** OTP untuk verifikasi email saat registrasi mandiri. */
+    public const PURPOSE_VERIFY_EMAIL = 'verifikasi_email';
+
     protected $fillable = [
         'user_type',
         'user_id',
         'email',
+        'purpose',
         'otp_hash',
         'attempts',
         'expires_at',

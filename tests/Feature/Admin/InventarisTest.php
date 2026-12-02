@@ -154,4 +154,26 @@ class InventarisTest extends TestCase
 
         $this->assertDatabaseHas('laboratoriums', ['id' => $this->lab->id]);
     }
+
+    public function test_foto_lebih_dari_5_mb_ditolak(): void
+    {
+        $this->post('/admin/inventaris', $this->payload([
+            'foto' => UploadedFile::fake()->image('besar.jpg')->size(6000),
+        ]))->assertSessionHasErrors([
+            'foto' => 'Ukuran foto maksimal 5 MB.',
+        ]);
+
+        $this->assertDatabaseCount('inventaris', 0);
+    }
+
+    public function test_foto_dengan_format_tidak_didukung_ditolak(): void
+    {
+        $this->post('/admin/inventaris', $this->payload([
+            'foto' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+        ]))->assertSessionHasErrors([
+            'foto' => 'Foto harus berupa gambar.',
+        ]);
+
+        $this->assertDatabaseCount('inventaris', 0);
+    }
 }

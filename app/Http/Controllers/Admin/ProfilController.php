@@ -94,6 +94,7 @@ class ProfilController extends Controller
             'foto_profil.image' => 'File harus berupa gambar.',
             'foto_profil.mimes' => 'Format foto harus JPG dan PNG.',
             'foto_profil.max' => 'Ukuran foto maksimal 5 MB.',
+            'foto_profil.uploaded' => 'Foto gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil fotonya.',
             'identitas.min' => 'Username minimal 4 karakter.',
             'identitas.max' => 'Username maksimal 50 karakter.',
             'identitas.regex' => 'Username hanya boleh berisi huruf kecil, angka, titik, dan garis bawah.',

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\EmailVerificationOtpMail;
+use App\Models\Mahasiswa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -26,6 +29,8 @@ class RegistrationTest extends TestCase
 
     public function test_new_mahasiswa_can_register(): void
     {
+        Mail::fake();
+
         $response = $this->post('/register', [
             'identifier' => '2301001',
             'nama_lengkap' => 'User Testing',
@@ -38,15 +43,51 @@ class RegistrationTest extends TestCase
             'captcha' => 'bypass',
         ]);
 
-        // Registrasi berhasil tapi BELUM login — diarahkan ke halaman login
+        // Registrasi berhasil tapi BELUM login — diarahkan ke verifikasi email.
         $this->assertGuest('mahasiswa');
-        $response->assertRedirect(route('login', absolute: false));
+        $response->assertRedirect(route('verification.email', absolute: false));
         $response->assertSessionHas('success');
+
+        Mail::assertSent(EmailVerificationOtpMail::class);
 
         $this->assertDatabaseHas('mahasiswas', [
             'identifier' => '2301001',
             'email' => 'testing@example.com',
+            'email_verified_at' => null,
         ]);
+    }
+
+    public function test_registrasi_ulang_email_pending_dilanjutkan(): void
+    {
+        Mail::fake();
+
+        $this->post('/register', [
+            'identifier' => '2301010',
+            'nama_lengkap' => 'Nama Lama',
+            'email' => 'pending@example.com',
+            'prodi' => 'TK',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
+            'captcha' => 'bypass',
+        ])->assertRedirect(route('verification.email', absolute: false));
+
+        $this->post('/register', [
+            'identifier' => '2301010',
+            'nama_lengkap' => 'Nama Baru',
+            'email' => 'pending@example.com',
+            'prodi' => 'TK',
+            'password' => 'Password456',
+            'password_confirmation' => 'Password456',
+            'captcha' => 'bypass',
+        ])->assertRedirect(route('verification.email', absolute: false))
+            ->assertSessionHasNoErrors();
+
+        // Baris pending yang sama diperbarui, bukan dibuat baru.
+        $this->assertSame(1, Mahasiswa::query()->where('email', 'pending@example.com')->count());
+
+        $mahasiswa = Mahasiswa::query()->where('email', 'pending@example.com')->firstOrFail();
+        $this->assertSame('Nama Baru', $mahasiswa->nama_lengkap);
+        $this->assertNull($mahasiswa->email_verified_at);
     }
 
     public function test_register_password_lemah_ditolak(): void
@@ -84,27 +125,16 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseMissing('mahasiswas', ['identifier' => '2301002']);
     }
 
-    public function test_email_duplikat_ditolak(): void
+    public function test_email_duplikat_dengan_akun_terverifikasi_ditolak(): void
     {
-        $this->post('/register', [
-            'identifier' => '2301003',
-            'nama_lengkap' => 'User Pertama',
-            'email' => 'duplikat@example.com',
-            'prodi' => 'TK',
-            'no_hp' => '081234567890',
-            'alamat' => 'Jl. Pendidikan No. 1',
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
-            'captcha' => 'bypass',
-        ])->assertRedirect(route('login', absolute: false));
+        // Akun terverifikasi (mis. buatan admin) menutup email tersebut.
+        Mahasiswa::factory()->create(['email' => 'duplikat@example.com']);
 
         $this->post('/register', [
             'identifier' => '2301004',
             'nama_lengkap' => 'User Kedua',
             'email' => 'duplikat@example.com',
             'prodi' => 'TK',
-            'no_hp' => '081234567891',
-            'alamat' => 'Jl. Pendidikan No. 2',
             'password' => 'Password123',
             'password_confirmation' => 'Password123',
             'captcha' => 'bypass',

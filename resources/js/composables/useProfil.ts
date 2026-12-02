@@ -2,6 +2,7 @@ import { computed, ref } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import { useUserRoute } from "@/composables/useUserRoute";
 import { flashFailed } from "@/lib/flash";
+import { validasiFoto } from "@/lib/foto";
 
 // PROFIL AKUN: form ganti password + auto-save foto profil.
 // Dipakai bersama oleh halaman user (mahasiswa/dosen) dan staf (admin/laboran).
@@ -95,8 +96,23 @@ export function useProfil(user: ProfilUser, submitUrl?: string) {
     function onPhotoChange(e: Event) {
         const input = e.target as HTMLInputElement;
         const file = input.files?.[0];
-        if (file) setPhoto(file);
         input.value = "";
+
+        if (!file) {
+            return;
+        }
+
+        const pesan = validasiFoto(file);
+
+        if (pesan) {
+            // Jangan unggah file yang pasti ditolak server.
+            photoForm.clearErrors("foto_profil");
+            photoForm.setError("foto_profil", pesan);
+            return;
+        }
+
+        photoForm.clearErrors("foto_profil");
+        setPhoto(file);
     }
 
     function removePhoto() {

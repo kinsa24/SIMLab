@@ -39,6 +39,8 @@ class CreateUser extends Command
                 'alamat' => $alamat ?: null,
                 'password' => $password,
                 'is_active' => true,
+                // Dibuat lewat perintah: langsung dianggap terverifikasi.
+                'email_verified_at' => now(),
             ]
         );
 

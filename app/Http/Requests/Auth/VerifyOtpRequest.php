@@ -21,8 +21,8 @@ class VerifyOtpRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'otp.required' => 'Kode OTP wajib diisi.',
-            'otp.digits' => 'Kode OTP harus 6 digit angka.',
+            'otp.required' => 'Kode verifikasi wajib diisi.',
+            'otp.digits' => 'Kode verifikasi harus 6 digit angka.',
         ];
     }
 }

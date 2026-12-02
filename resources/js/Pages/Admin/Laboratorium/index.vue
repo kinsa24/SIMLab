@@ -19,6 +19,7 @@ import ActionDropdown from "@/Components/Dropdown/ActionDropdown.vue";
 import ActionDropdownItem from "@/Components/Dropdown/ActionDropdownItem.vue";
 import { useLaboratorium, type Laboratorium } from "./composables/useLaboratorium";
 import type { PaginatorMeta } from "@/types/models";
+import { MAX_FOTO_MB, validasiFoto } from "@/lib/foto";
 
 const props = defineProps<{
     laboratoriums: Laboratorium[];
@@ -63,14 +64,31 @@ const pilihFoto = (event: Event) => {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
 
-    lepasPratinjauFoto();
-    form.hapus_foto = false;
-
     if (!file) {
+        lepasPratinjauFoto();
+        form.hapus_foto = false;
         form.foto = null;
+        form.clearErrors("foto");
         pratinjauFoto.value = editing.value?.url_foto ?? null;
         return;
     }
+
+    const pesan = validasiFoto(file);
+
+    if (pesan) {
+        // Jangan kirim file yang pasti ditolak server.
+        lepasPratinjauFoto();
+        form.foto = null;
+        form.hapus_foto = false;
+        form.setError("foto", pesan);
+        input.value = "";
+        pratinjauFoto.value = editing.value?.url_foto ?? null;
+        return;
+    }
+
+    lepasPratinjauFoto();
+    form.hapus_foto = false;
+    form.clearErrors("foto");
 
     form.foto = file;
     urlObjekFoto = URL.createObjectURL(file);
@@ -81,6 +99,7 @@ const hapusFoto = () => {
     lepasPratinjauFoto();
     form.foto = null;
     form.hapus_foto = true;
+    form.clearErrors("foto");
     pratinjauFoto.value = null;
 
     if (inputFoto.value) {
@@ -225,7 +244,7 @@ const jumlahKarakterDeskripsi = computed(
                                 class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 dark:text-gray-300 dark:file:bg-blue-500/15 dark:file:text-blue-300"
                                 @change="pilihFoto"
                             >
-                            <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">JPG, PNG, atau WEBP; maksimal 2 MB.</p>
+                            <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">JPG, PNG, atau WEBP; maksimal {{ MAX_FOTO_MB }} MB.</p>
 
                             <button
                                 v-if="pratinjauFoto"

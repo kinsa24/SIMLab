@@ -8,14 +8,33 @@ import { useHitungMundur } from "@/composables/useHitungMundur";
 import InputError from "@/Components/Input/InputError.vue";
 import AuthHero from "@/Components/Hero/AuthHero.vue";
 
-const props = defineProps<{
-    email: string;
-    expiresIn: number;
-    resendIn: number;
-    serverNow: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        email: string;
+        expiresIn: number;
+        resendIn: number;
+        serverNow: string;
+        konteks?: "reset_password" | "verifikasi_email";
+    }>(),
+    {
+        konteks: "reset_password",
+    },
+);
 
 useFlashToasts();
+
+// Halaman ini dipakai dua alur: verifikasi OTP lupa password dan verifikasi
+// email registrasi. Teks dan endpoint ditentukan oleh `konteks`.
+const isVerifikasiEmail = computed(() => props.konteks === "verifikasi_email");
+const judulHalaman = computed(() => (isVerifikasiEmail.value ? "Verifikasi Email" : "Verifikasi OTP"));
+const heading = computed(() => (isVerifikasiEmail.value ? "Verifikasi Email." : "Verifikasi OTP."));
+const submitUrl = computed(() => (isVerifikasiEmail.value ? "/verifikasi-email" : "/verifikasi-otp"));
+const resendUrl = computed(() =>
+    isVerifikasiEmail.value ? "/kirim-ulang-verifikasi-email" : "/kirim-ulang-otp",
+);
+const backUrl = computed(() => (isVerifikasiEmail.value ? "/register" : "/lupa-password"));
+const backLabel = computed(() => (isVerifikasiEmail.value ? "Daftar ulang" : "Ulangi"));
+const tombolVerifikasi = computed(() => (isVerifikasiEmail.value ? "Verifikasi Email" : "Verifikasi"));
 
 const form = useForm({ otp: "" });
 
@@ -36,13 +55,13 @@ watch(
 );
 
 const submit = (): void => {
-    form.post("/verifikasi-otp", { preserveScroll: true });
+    form.post(submitUrl.value, { preserveScroll: true });
 };
 
 const kirimUlang = (): void => {
     if (jedaAktif.value) return;
 
-    router.post("/kirim-ulang-otp", {}, {
+    router.post(resendUrl.value, {}, {
         preserveScroll: true,
         onSuccess: () => {
             form.reset("otp");
@@ -53,7 +72,7 @@ const kirimUlang = (): void => {
 </script>
 
 <template>
-    <Head title="Verifikasi OTP" />
+    <Head :title="judulHalaman" />
 
     <div class="relative flex min-h-screen w-full overflow-hidden bg-white lg:bg-[#EEF3FA]">
         <AuthHero />
@@ -62,7 +81,7 @@ const kirimUlang = (): void => {
             <div class="mx-auto my-auto w-full max-w-[21rem]">
                 <LogoSimLab class="mb-6 h-auto w-[215px]" />
 
-                <p class="mb-1 text-left text-3xl font-medium leading-snug text-[#1E314E] sm:text-4xl">Verifikasi OTP.</p>
+                <p class="mb-1 text-left text-3xl font-medium leading-snug text-[#1E314E] sm:text-4xl">{{ heading }}</p>
                 <p class="mb-6 text-left text-sm leading-snug text-[#aab0ba] sm:text-base">
                     Kode 6 digit dikirim ke <span class="font-medium text-gray-600">{{ email }}</span>
                 </p>
@@ -107,7 +126,7 @@ const kirimUlang = (): void => {
                         :disabled="form.processing || kodeKedaluwarsa"
                         class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2C4768] px-5 py-3 text-lg font-medium text-white transition duration-200 hover:bg-[#16253C] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {{ form.processing ? "Memeriksa..." : "Verifikasi" }}
+                        {{ form.processing ? "Memeriksa..." : tombolVerifikasi }}
                     </button>
 
                     <button
@@ -122,7 +141,7 @@ const kirimUlang = (): void => {
 
                     <p class="text-center text-xs text-gray-500 sm:text-sm">
                         Salah email?
-                        <Link href="/lupa-password" class="font-medium text-indigo-600 hover:text-indigo-500">Ulangi</Link>
+                        <Link :href="backUrl" class="font-medium text-indigo-600 hover:text-indigo-500">{{ backLabel }}</Link>
                     </p>
                 </form>
             </div>

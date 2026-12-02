@@ -167,6 +167,7 @@ class UserController extends Controller
             'foto_profil.image' => 'File harus berupa gambar.',
             'foto_profil.mimes' => 'Format foto harus JPG dan PNG.',
             'foto_profil.max' => 'Ukuran foto maksimal 5 MB.',
+            'foto_profil.uploaded' => 'Foto gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil fotonya.',
             'identitas.email' => 'Format Email tidak valid.',
             'current_password.required_with' => 'Password saat ini wajib diisi.',
             'current_password.current_password' => 'Password saat ini tidak sesuai.',

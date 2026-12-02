@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import type { HeroFotoPublik, PengaturanMap } from "@/types/informasiPublik";
+import { validasiFoto } from "@/lib/foto";
 
 const BATAS_FOTO = 5;
 
@@ -97,11 +98,28 @@ export function usePengaturan(pengaturan: Ref<PengaturanMap>, heroFotos: Ref<Her
             return;
         }
 
-        if (berkas.length > ruang) {
+        // Validasi tipe/ukuran sebelum file dikirim ke server.
+        const valid: File[] = [];
+        let pesanValidasi: string | null = null;
+
+        berkas.slice(0, ruang).forEach((file) => {
+            const pesan = validasiFoto(file);
+
+            if (pesan) {
+                pesanValidasi ??= pesan;
+                return;
+            }
+
+            valid.push(file);
+        });
+
+        if (pesanValidasi) {
+            peringatan.value = pesanValidasi;
+        } else if (berkas.length > ruang) {
             peringatan.value = `Hanya ${ruang} foto pertama yang ditambahkan karena batas ${BATAS_FOTO} foto.`;
         }
 
-        berkas.slice(0, ruang).forEach((file) => {
+        valid.forEach((file) => {
             const token = `baru:${++penghitungBaru}`;
             fotos.value.push({
                 token,

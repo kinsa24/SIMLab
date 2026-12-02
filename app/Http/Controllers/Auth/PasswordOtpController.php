@@ -60,7 +60,7 @@ class PasswordOtpController extends Controller
 
         // Sudah menerima kode kurang dari 60 detik lalu: jangan kirim lagi.
         if ($user !== null) {
-            $terakhir = $this->otpService->otpTerakhir($user);
+            $terakhir = $this->otpService->otpTerakhir($user, PasswordOtp::PURPOSE_RESET_PASSWORD);
 
             if ($terakhir !== null && ($sisa = $this->sisaJedaKirim($terakhir)) > 0) {
                 return $this->tolakDenganJeda('email', 'resend', $sisa);
@@ -90,7 +90,7 @@ class PasswordOtpController extends Controller
         }
 
         try {
-            $otp = $this->otpService->kirim($user);
+            $otp = $this->otpService->kirim($user, PasswordOtp::PURPOSE_RESET_PASSWORD);
         } catch (\Throwable) {
             return redirect()
                 ->route('password.request')
@@ -121,6 +121,7 @@ class PasswordOtpController extends Controller
         $otp = $this->otpSesi($request);
 
         return Inertia::render('Auth/Otp/index', [
+            'konteks' => 'reset_password',
             'email' => $this->samarkanEmail($email),
             'expiresIn' => $otp === null
                 ? (int) config('password_otp.masa_berlaku_menit') * 60
@@ -186,7 +187,7 @@ class PasswordOtpController extends Controller
         $this->catatPermintaan($request, $email);
 
         try {
-            $baru = $this->otpService->kirim($user);
+            $baru = $this->otpService->kirim($user, PasswordOtp::PURPOSE_RESET_PASSWORD);
         } catch (\Throwable) {
             return back()->with('error', 'Gagal mengirim kode verifikasi. Coba lagi.');
         }

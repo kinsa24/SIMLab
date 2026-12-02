@@ -27,6 +27,16 @@ class BarangRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'gambar.uploaded' => 'Gambar gagal diunggah. Kemungkinan ukuran melebihi batas server; coba perkecil gambarnya.',
+            'gambar.image' => 'Gambar harus berupa gambar.',
+            'gambar.mimes' => 'Gambar harus berformat JPG, PNG, atau WEBP.',
+            'gambar.max' => 'Ukuran gambar maksimal 5 MB.',
+        ];
+    }
+
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v) {

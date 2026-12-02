@@ -78,7 +78,7 @@ class UserRealtimeTest extends TestCase
             'password' => 'Password123',
             'password_confirmation' => 'Password123',
             'captcha' => 'bypass',
-        ])->assertRedirect(route('login', absolute: false));
+        ])->assertRedirect(route('verification.email', absolute: false));
 
         Event::assertDispatched(function (UserDataChanged $event): bool {
             $channel = $this->namaChannel($event);

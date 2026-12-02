@@ -65,6 +65,8 @@ class UserController extends Controller
             'prodi' => $validated['prodi'],
             'password' => $validated['password'],
             'is_active' => true,
+            // Dibuat admin: langsung dianggap terverifikasi.
+            'email_verified_at' => now(),
         ]);
 
         // Daftar Kelola User di layar admin lain ikut segar realtime.
