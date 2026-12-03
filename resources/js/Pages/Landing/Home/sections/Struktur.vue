@@ -240,13 +240,16 @@ const inisial = (nama: string | null | undefined) => {
 }
 
 /*
-   GRID ANGGOTA (selalu 3 kolom)
+   GRID ANGGOTA (maksimal 3 per baris, baris terakhir di tengah)
 */
 
 .anggota-wrapper {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(8px, 3vw, 32px);
+    --gap-kolom: clamp(8px, 3vw, 32px);
+    display: flex;
+    flex-wrap: wrap;
+    /* Baris yang belum penuh otomatis ke tengah (bukan menempel kiri). */
+    justify-content: center;
+    column-gap: var(--gap-kolom);
     row-gap: clamp(24px, 6vw, 48px);
     width: 100%;
     max-width: 1080px;
@@ -254,6 +257,9 @@ const inisial = (nama: string | null | undefined) => {
 }
 
 .anggota-item {
+    flex: 0 0 calc((100% - 2 * var(--gap-kolom)) / 3);
+    max-width: calc((100% - 2 * var(--gap-kolom)) / 3);
+    min-width: 0;
     padding: 0 clamp(0px, 1.5vw, 12px);
 }
 

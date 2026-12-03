@@ -31,6 +31,7 @@ import UserLaboranSkeleton from "@/Pages/Admin/User/Laboran/Skeleton.vue";
 import InformasiPengaturanSkeleton from "@/Pages/Admin/InformasiPublik/Pengaturan/Skeleton.vue";
 import InformasiTentangSkeleton from "@/Pages/Admin/InformasiPublik/Tentang/Skeleton.vue";
 import InformasiBeritaSkeleton from "@/Pages/Admin/InformasiPublik/Berita/Skeleton.vue";
+import InformasiLaboratoriumSkeleton from "@/Pages/Admin/InformasiPublik/Laboratorium/Skeleton.vue";
 import InformasiStrukturSkeleton from "@/Pages/Admin/InformasiPublik/StrukturOrganisasi/Skeleton.vue";
 import InformasiPanduanSkeleton from "@/Pages/Admin/InformasiPublik/Panduan/Skeleton.vue";
 import ProfilStafSkeleton from "@/Pages/Admin/Profil/Skeleton.vue";
@@ -110,6 +111,7 @@ const DAFTAR: EntriSkeleton[] = [
     { pola: /^\/admin\/informasi-publik$/, skeleton: InformasiPengaturanSkeleton },
     { pola: /^\/admin\/informasi-publik\/tentang$/, skeleton: InformasiTentangSkeleton },
     { pola: /^\/admin\/informasi-publik\/berita$/, skeleton: InformasiBeritaSkeleton },
+    { pola: /^\/admin\/informasi-publik\/laboratorium$/, skeleton: InformasiLaboratoriumSkeleton },
     { pola: /^\/admin\/informasi-publik\/struktur-organisasi$/, skeleton: InformasiStrukturSkeleton },
     { pola: /^\/admin\/informasi-publik\/panduan$/, skeleton: InformasiPanduanSkeleton },
 

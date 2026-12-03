@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\InformasiPublik;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Berita;
 use App\Models\Admin\HeroFoto;
+use App\Models\Admin\LaboratoriumLanding;
 use App\Models\Admin\Panduan;
 use App\Models\Admin\PengaturanLanding;
 use App\Models\Admin\StrukturOrganisasi;
@@ -15,7 +16,7 @@ use Inertia\Response;
 class InformasiPublikController extends Controller
 {
     /** Urutan tab pada halaman Kelola Landing Page. */
-    public const TABS = ['pengaturan', 'tentang', 'berita', 'struktur', 'panduan'];
+    public const TABS = ['pengaturan', 'tentang', 'berita', 'laboratorium', 'struktur', 'panduan'];
 
     /**
      * Semua data tiap tab dimuat sekali di sini supaya berpindah tab di
@@ -37,6 +38,7 @@ class InformasiPublikController extends Controller
             'heroFotos' => $this->heroFotos(),
             'tentangGambarUrl' => PengaturanLanding::query()->find(1)?->url_tentang_gambar,
             'beritas' => $this->beritas(),
+            'laboratoriumLandings' => $this->laboratoriumLandings(),
             'strukturOrganisasis' => $this->strukturOrganisasis(),
             'panduans' => $this->panduans(),
         ]);
@@ -80,6 +82,27 @@ class InformasiPublikController extends Controller
                 'tanggal_terbit' => $berita->tanggal_terbit?->toIso8601String(),
                 'punya_sampul' => $berita->gambar_sampul !== null,
                 'url_sampul' => $berita->url_sampul,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function laboratoriumLandings(): array
+    {
+        return LaboratoriumLanding::query()
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (LaboratoriumLanding $lab) => [
+                'id' => $lab->id,
+                'nama_lab' => $lab->nama_lab,
+                'deskripsi' => $lab->deskripsi,
+                'urutan' => $lab->urutan,
+                'punya_foto' => $lab->foto !== null,
+                'url_foto' => $lab->url_foto,
             ])
             ->values()
             ->all();

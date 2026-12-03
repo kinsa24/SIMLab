@@ -6,9 +6,6 @@ export type { Laboratorium };
 
 interface LaboratoriumForm {
     nama_lab: string;
-    deskripsi: string;
-    foto: File | null;
-    hapus_foto: boolean;
 }
 
 export function useLaboratorium(
@@ -21,15 +18,9 @@ export function useLaboratorium(
         url: stafPath("/admin/laboratorium"),
         formDefaults: {
             nama_lab: "",
-            deskripsi: "",
-            foto: null,
-            hapus_foto: false,
         },
         toForm: (item) => ({
             nama_lab: item.nama_lab,
-            deskripsi: item.deskripsi ?? "",
-            foto: null,
-            hapus_foto: false,
         }),
         searchFields: (lab) => [lab.nama_lab],
         urls: {

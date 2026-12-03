@@ -40,6 +40,15 @@ export interface LabPublik {
     deskripsi: string | null;
 }
 
+export interface LaboratoriumLandingAdmin {
+    id: number;
+    nama_lab: string;
+    deskripsi: string | null;
+    urutan: number;
+    punya_foto: boolean;
+    url_foto: string | null;
+}
+
 export interface PanduanPublik {
     id: number;
     judul: string;

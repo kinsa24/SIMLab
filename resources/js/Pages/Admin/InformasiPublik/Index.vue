@@ -5,6 +5,7 @@ import AdminLayout from "@/Layouts/AdminLayouts/index.vue";
 import type {
     BeritaAdmin,
     HeroFotoPublik,
+    LaboratoriumLandingAdmin,
     PanduanAdmin,
     PengaturanMap,
     StrukturAdmin,
@@ -13,6 +14,7 @@ import { JUDUL_TAB, TABS, type TabKey } from "./tabs";
 import PengaturanTab from "./Pengaturan/Index.vue";
 import TentangTab from "./Tentang/Index.vue";
 import BeritaTab from "./Berita/index.vue";
+import LaboratoriumTab from "./Laboratorium/index.vue";
 import StrukturTab from "./StrukturOrganisasi/index.vue";
 import PanduanTab from "./Panduan/index.vue";
 
@@ -22,6 +24,7 @@ const props = defineProps<{
     heroFotos: HeroFotoPublik[];
     tentangGambarUrl: string | null;
     beritas: BeritaAdmin[];
+    laboratoriumLandings: LaboratoriumLandingAdmin[];
     strukturOrganisasis: StrukturAdmin[];
     panduans: PanduanAdmin[];
 }>();
@@ -69,6 +72,11 @@ function pilih(tab: TabKey): void {
             @pilih="pilih"
         />
         <BeritaTab v-show="aktif === 'berita'" :beritas="beritas" @pilih="pilih" />
+        <LaboratoriumTab
+            v-show="aktif === 'laboratorium'"
+            :laboratorium-landings="laboratoriumLandings"
+            @pilih="pilih"
+        />
         <StrukturTab v-show="aktif === 'struktur'" :struktur-organisasis="strukturOrganisasis" @pilih="pilih" />
         <PanduanTab v-show="aktif === 'panduan'" :panduans="panduans" @pilih="pilih" />
     </AdminLayout>

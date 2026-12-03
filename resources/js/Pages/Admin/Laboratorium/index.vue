@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, toRef, watch } from "vue";
+import { toRef } from "vue";
 import AdminLayout from "@/Layouts/AdminLayouts/index.vue";
 import { Head } from "@inertiajs/vue3";
 import SearchBar from "@/Components/Search/SearchBar.vue";
@@ -19,7 +19,6 @@ import ActionDropdown from "@/Components/Dropdown/ActionDropdown.vue";
 import ActionDropdownItem from "@/Components/Dropdown/ActionDropdownItem.vue";
 import { useLaboratorium, type Laboratorium } from "./composables/useLaboratorium";
 import type { PaginatorMeta } from "@/types/models";
-import { MAX_FOTO_MB, validasiFoto } from "@/lib/foto";
 
 const props = defineProps<{
     laboratoriums: Laboratorium[];
@@ -49,86 +48,7 @@ const {
     confirmDelete,
 } = useLaboratorium(toRef(props, "laboratoriums"), toRef(props, "laboratoriumMeta"));
 
-const inputFoto = ref<HTMLInputElement | null>(null);
-const pratinjauFoto = ref<string | null>(null);
-let urlObjekFoto: string | null = null;
 
-function lepasPratinjauFoto() {
-    if (urlObjekFoto) {
-        URL.revokeObjectURL(urlObjekFoto);
-        urlObjekFoto = null;
-    }
-}
-
-const pilihFoto = (event: Event) => {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-
-    if (!file) {
-        lepasPratinjauFoto();
-        form.hapus_foto = false;
-        form.foto = null;
-        form.clearErrors("foto");
-        pratinjauFoto.value = editing.value?.url_foto ?? null;
-        return;
-    }
-
-    const pesan = validasiFoto(file);
-
-    if (pesan) {
-        // Jangan kirim file yang pasti ditolak server.
-        lepasPratinjauFoto();
-        form.foto = null;
-        form.hapus_foto = false;
-        form.setError("foto", pesan);
-        input.value = "";
-        pratinjauFoto.value = editing.value?.url_foto ?? null;
-        return;
-    }
-
-    lepasPratinjauFoto();
-    form.hapus_foto = false;
-    form.clearErrors("foto");
-
-    form.foto = file;
-    urlObjekFoto = URL.createObjectURL(file);
-    pratinjauFoto.value = urlObjekFoto;
-};
-
-const hapusFoto = () => {
-    lepasPratinjauFoto();
-    form.foto = null;
-    form.hapus_foto = true;
-    form.clearErrors("foto");
-    pratinjauFoto.value = null;
-
-    if (inputFoto.value) {
-        inputFoto.value.value = "";
-    }
-};
-
-// Sinkronkan pratinjau dengan foto milik baris yang sedang diedit saat modal
-// dibuka, dan bersihkan object URL saat modal ditutup.
-watch(
-    () => showModal.value,
-    (open) => {
-        lepasPratinjauFoto();
-
-        if (!open) {
-            pratinjauFoto.value = null;
-            return;
-        }
-
-        pratinjauFoto.value = editing.value?.url_foto ?? null;
-    },
-);
-
-onBeforeUnmount(lepasPratinjauFoto);
-
-/** Spasi tidak dihitung terhadap batas 120 karakter. */
-const jumlahKarakterDeskripsi = computed(
-    () => form.deskripsi.replace(/\s/g, "").length,
-);
 </script>
 
 <template>
@@ -200,63 +120,6 @@ const jumlahKarakterDeskripsi = computed(
                         placeholder="Contoh: Embedded System"
                     />
                     <InputError :message="form.errors.nama_lab" />
-                </div>
-
-                <div>
-                    <InputLabel for="deskripsi" value="Deskripsi" />
-                    <textarea
-                        id="deskripsi"
-                        v-model="form.deskripsi"
-                        rows="3"
-                        class="mt-1.5 block w-full rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-900"
-                        placeholder="Deskripsi singkat laboratorium (opsional)"
-                    />
-                    <p
-                        class="mt-1 text-xs"
-                        :class="jumlahKarakterDeskripsi > 120 ? 'text-red-600 dark:text-red-400' : 'text-gray-500'"
-                    >
-                        {{ jumlahKarakterDeskripsi }}/120 karakter (spasi tidak dihitung)
-                    </p>
-                    <InputError :message="form.errors.deskripsi" />
-                </div>
-
-                <div>
-                    <InputLabel for="foto" value="Foto Laboratorium" />
-                    <div class="mt-1.5 flex flex-col gap-3 sm:flex-row sm:items-start">
-                        <div
-                            class="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50 dark:border-gray-700 dark:bg-gray-900"
-                        >
-                            <img
-                                v-if="pratinjauFoto"
-                                :src="pratinjauFoto"
-                                alt="Pratinjau foto laboratorium"
-                                class="h-full w-full object-contain"
-                            >
-                            <span v-else class="px-2 text-center text-[11px] text-gray-500">Belum ada foto</span>
-                        </div>
-
-                        <div class="min-w-0 flex-1">
-                            <input
-                                id="foto"
-                                ref="inputFoto"
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 dark:text-gray-300 dark:file:bg-blue-500/15 dark:file:text-blue-300"
-                                @change="pilihFoto"
-                            >
-                            <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">JPG, PNG, atau WEBP; maksimal {{ MAX_FOTO_MB }} MB.</p>
-
-                            <button
-                                v-if="pratinjauFoto"
-                                type="button"
-                                class="mt-1.5 rounded-md border border-red-200 px-2 py-1 text-[11px] text-red-600 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
-                                @click="hapusFoto"
-                            >
-                                Hapus foto
-                            </button>
-                            <InputError :message="form.errors.foto" />
-                        </div>
-                    </div>
                 </div>
 
                 <div class="flex justify-end gap-3 pt-2">

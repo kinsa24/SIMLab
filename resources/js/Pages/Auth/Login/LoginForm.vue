@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Link } from "@inertiajs/vue3";
+import { LogIn } from "lucide-vue-next";
 import CountdownAlert from "@/Components/Alert/CountdownAlert.vue";
 import CaptchaField from "@/Components/Captcha/CaptchaField.vue";
 import type { useLogin } from "./composables/useLogin";
@@ -202,7 +203,7 @@ const loginErrors = computed(() => {
             :disabled="form.processing"
             class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2C4768] px-5 pb-3 pt-3 text-lg font-medium text-center text-white transition duration-200 hover:bg-[#16253C] disabled:cursor-not-allowed disabled:opacity-60"
         >
-            <i class="bi bi-box-arrow-in-right text-lg leading-none" />
+            <LogIn class="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{{ form.processing ? "Memproses..." : "Log in" }}</span>
         </button>
 

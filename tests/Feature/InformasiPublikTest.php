@@ -6,6 +6,7 @@ use App\Models\Admin\Admin;
 use App\Models\Admin\Berita;
 use App\Models\Admin\HeroFoto;
 use App\Models\Admin\Laboratorium;
+use App\Models\Admin\LaboratoriumLanding;
 use App\Models\Admin\Panduan;
 use App\Models\Admin\PengaturanLanding;
 use App\Models\Admin\StrukturOrganisasi;
@@ -342,7 +343,7 @@ class InformasiPublikTest extends TestCase
         $this->assertSame([3, 2], HeroFoto::query()->orderBy('urutan')->pluck('id')->all());
     }
 
-    public function test_deskripsi_laboratorium_dibatasi_120_karakter_tanpa_menghitung_spasi(): void
+    public function test_tab_laboratorium_landing_menampilkan_data(): void
     {
         $admin = Admin::create([
             'nip' => '90000102',
@@ -350,11 +351,35 @@ class InformasiPublikTest extends TestCase
             'email' => 'admin-lab@example.com',
             'password' => Hash::make('password'),
         ]);
-        $lab = Laboratorium::create(['nama_lab' => 'Lab Uji']);
+
+        LaboratoriumLanding::create([
+            'nama_lab' => 'Lab Landing',
+            'deskripsi' => 'Deskripsi landing.',
+            'urutan' => 2,
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get('/admin/informasi-publik/laboratorium')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/InformasiPublik/Index')
+                ->where('tabAwal', 'laboratorium')
+                ->has('laboratoriumLandings', 1));
+    }
+
+    public function test_deskripsi_laboratorium_landing_dibatasi_120_karakter_tanpa_menghitung_spasi(): void
+    {
+        $admin = Admin::create([
+            'nip' => '90000102',
+            'nama_lengkap' => 'Admin Laboratorium',
+            'email' => 'admin-lab@example.com',
+            'password' => Hash::make('password'),
+        ]);
+        $lab = LaboratoriumLanding::create(['nama_lab' => 'Lab Uji']);
 
         // 120 karakter isi + banyak spasi tetap lolos.
         $this->actingAs($admin, 'admin')
-            ->post('/admin/laboratorium', [
+            ->post('/admin/informasi-publik/laboratorium', [
                 'nama_lab' => 'Lab Baru',
                 'deskripsi' => str_repeat('kata ', 30),
             ])
@@ -362,13 +387,13 @@ class InformasiPublikTest extends TestCase
 
         // 121 karakter tanpa spasi ditolak.
         $this->actingAs($admin, 'admin')
-            ->post('/admin/laboratorium', [
+            ->post('/admin/informasi-publik/laboratorium', [
                 'nama_lab' => 'Lab Baru 2',
                 'deskripsi' => str_repeat('a', 121),
             ])
             ->assertSessionHasErrors('deskripsi');
 
-        $this->put('/admin/laboratorium/'.$lab->id, [
+        $this->put('/admin/informasi-publik/laboratorium/'.$lab->id, [
             'nama_lab' => 'Lab Uji',
             'deskripsi' => str_repeat('a', 121),
         ])->assertSessionHasErrors('deskripsi');

@@ -9,6 +9,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/Components/ui/alert-dialog";
+import { Save } from "lucide-vue-next";
 
 withDefaults(
     defineProps<{
@@ -77,7 +78,7 @@ const confirmText = (label?: string) => {
                         v-if="showSaveIcon"
                         class="mr-2 inline-flex items-center justify-center"
                     >
-                        <i class="bi bi-device-floppy text-[12px]"></i>
+                        <Save class="h-3 w-3" aria-hidden="true" />
                     </span>
                     {{
                         loading

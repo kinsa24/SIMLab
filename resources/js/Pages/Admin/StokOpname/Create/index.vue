@@ -2,16 +2,12 @@
 import { computed, ref } from "vue";
 import AdminLayout from "@/Layouts/AdminLayouts/index.vue";
 import { Head, Link } from "@inertiajs/vue3";
-import { ArrowLeft } from "lucide-vue-next";
+import { ArrowLeft, Save } from "lucide-vue-next";
 import PrimaryButton from "@/Components/Button/PrimaryButton.vue";
 import SecondaryButton from "@/Components/Button/SecondaryButton.vue";
 import ConfirmDialog from "@/Components/Modal/ConfirmDialog.vue";
 import PageHero from "@/Components/Hero/PageHero.vue";
-import {
-    useStokOpnameCreate,
-    type KegiatanInfo,
-    type SumberPengadaanOption,
-} from "../composables/useStokOpnameCreate";
+import { useStokOpnameCreate, type KegiatanInfo, type SumberPengadaanOption } from "../composables/useStokOpnameCreate";
 import TabNav from "../TabNav.vue";
 import IdentityFilters from "./IdentityFilters.vue";
 import ItemsTable from "./ItemsTable.vue";
@@ -48,17 +44,9 @@ const {
     showLeaveDialog,
     confirmLeave,
     cancelLeave,
-} = useStokOpnameCreate(
-    props.barangs,
-    props.laboratoriums,
-    props.terpinjamMap,
-    props.stokBekasMap,
-    props.kegiatan,
-);
+} = useStokOpnameCreate(props.barangs, props.laboratoriums, props.terpinjamMap, props.stokBekasMap, props.kegiatan);
 
-const kembaliHref = props.kegiatan
-    ? stafPath(`/admin/stok-opname/kegiatan/${props.kegiatan.id}`)
-    : stafPath("/admin/stok-opname");
+const kembaliHref = props.kegiatan ? stafPath(`/admin/stok-opname/kegiatan/${props.kegiatan.id}`) : stafPath("/admin/stok-opname");
 
 // Tab Barang Baru / Barang Sisa
 const activeTab = ref<"pengadaan" | "bekas">("pengadaan");
@@ -121,10 +109,12 @@ const adaAlat = computed(() => bekasItems.value.length > 0);
     <AdminLayout>
         <div class="font-sans space-y-6">
             <PageHero
-                :breadcrumb="props.kegiatan
-                    ? `Stok Opname › ${props.kegiatan.nama} › Tambah Laboratorium`
-                    : 'Stok Opname › Stok Opname Baru'"
-                :parent-href="props.kegiatan ? stafPath(`/admin/stok-opname/kegiatan/${props.kegiatan.id}`) : stafPath('/admin/stok-opname')"
+                :breadcrumb="
+                    props.kegiatan ? `Stok Opname › ${props.kegiatan.nama} › Tambah Laboratorium` : 'Stok Opname › Stok Opname Baru'
+                "
+                :parent-href="
+                    props.kegiatan ? stafPath(`/admin/stok-opname/kegiatan/${props.kegiatan.id}`) : stafPath('/admin/stok-opname')
+                "
                 title="Stok Opname Baru"
                 subtitle="Catat kondisi stok fisik terbaru per laboratorium."
             />
@@ -133,12 +123,7 @@ const adaAlat = computed(() => bekasItems.value.length > 0);
             <TabNav v-model="activeTab" />
 
             <form @submit.prevent class="space-y-6">
-                <ItemsTable
-                    v-if="activeTab === 'pengadaan'"
-                    v-model:search="search"
-                    :form="form"
-                    :items="filteredItems"
-                >
+                <ItemsTable v-if="activeTab === 'pengadaan'" v-model:search="search" :form="form" :items="filteredItems">
                     <template #identity>
                         <IdentityFilters
                             :form="form"
@@ -198,17 +183,17 @@ const adaAlat = computed(() => bekasItems.value.length > 0);
                             :disabled="isSubmitting || form.laboratorium_id === '' || sumberKurang"
                             @click="requestProgress"
                         >
-                            <i class="bi bi-device-floppy text-[12px]"></i>
+                            <Save class="h-3 w-3" aria-hidden="true" />
                             {{ isSubmitting ? "Menyimpan..." : "Simpan Draft" }}
                         </SecondaryButton>
 
-                    <PrimaryButton
-                        :disabled="isSubmitting || form.laboratorium_id === '' || sumberKurang"
-                        class="bg-[linear-gradient(to_top_left,#395D93_0%,#2B4770_25%,#1E314E_60%)] !text-white transition hover:brightness-110"
-                        @click="requestFinalize"
-                    >
-                        {{ isSubmitting ? "Menyimpan..." : "Finalisasi" }}
-                    </PrimaryButton>
+                        <PrimaryButton
+                            :disabled="isSubmitting || form.laboratorium_id === '' || sumberKurang"
+                            class="bg-[linear-gradient(to_top_left,#395D93_0%,#2B4770_25%,#1E314E_60%)] !text-white transition hover:brightness-110"
+                            @click="requestFinalize"
+                        >
+                            {{ isSubmitting ? "Menyimpan..." : "Finalisasi" }}
+                        </PrimaryButton>
                     </div>
                 </div>
             </form>

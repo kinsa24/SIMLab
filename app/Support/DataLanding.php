@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\Admin\Laboratorium;
+use App\Models\Admin\LaboratoriumLanding;
 use App\Models\Admin\Panduan;
 use App\Models\Admin\PengaturanLanding;
 
@@ -81,10 +81,11 @@ class DataLanding
      */
     public static function laboratorium(): array
     {
-        return Laboratorium::query()
-            ->orderBy('nama_lab')
+        return LaboratoriumLanding::query()
+            ->orderBy('urutan')
+            ->orderBy('id')
             ->get()
-            ->map(fn (Laboratorium $lab) => [
+            ->map(fn (LaboratoriumLanding $lab) => [
                 'id' => $lab->id,
                 'nama_lab' => $lab->nama_lab,
                 'url_foto' => $lab->url_foto,

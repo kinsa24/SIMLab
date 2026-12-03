@@ -3,7 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Admin\Admin;
-use App\Models\Admin\Laboratorium;
+use App\Models\Admin\LaboratoriumLanding;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * Foto laboratorium di modal edit: pratinjau kecil + tombol "Hapus foto".
- * Hapus foto harus membuang file lama dan mengosongkan kolom foto.
+ * CRUD laboratorium landing page: unggah, ganti, dan hapus foto harus
+ * mengelola berkas di disk public dengan benar.
  */
 class LaboratoriumFotoTest extends TestCase
 {
@@ -36,13 +36,28 @@ class LaboratoriumFotoTest extends TestCase
         $this->actingAs($this->admin, 'admin');
     }
 
-    private function buatLabDenganFoto(): Laboratorium
+    private function buatLabDenganFoto(): LaboratoriumLanding
     {
-        $path = UploadedFile::fake()->image('lab.jpg')->store('laboratorium', 'public');
+        $path = UploadedFile::fake()->image('lab.jpg')->store('laboratorium-landing', 'public');
 
-        return Laboratorium::create([
+        return LaboratoriumLanding::create([
             'nama_lab' => 'Lab Foto',
             'foto' => $path,
+        ]);
+    }
+
+    public function test_store_membuat_laboratorium_landing(): void
+    {
+        $this->post('/admin/informasi-publik/laboratorium', [
+            'nama_lab' => 'Lab Landing Baru',
+            'deskripsi' => 'Deskripsi singkat.',
+            'urutan' => 3,
+            'foto' => UploadedFile::fake()->image('lab.png'),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('laboratorium_landings', [
+            'nama_lab' => 'Lab Landing Baru',
+            'urutan' => 3,
         ]);
     }
 
@@ -53,7 +68,7 @@ class LaboratoriumFotoTest extends TestCase
 
         Storage::disk('public')->assertExists($path);
 
-        $this->put("/admin/laboratorium/{$lab->id}", [
+        $this->put("/admin/informasi-publik/laboratorium/{$lab->id}", [
             'nama_lab' => $lab->nama_lab,
             'hapus_foto' => true,
         ])->assertSessionHasNoErrors();
@@ -67,7 +82,7 @@ class LaboratoriumFotoTest extends TestCase
         $lab = $this->buatLabDenganFoto();
         $path = $lab->foto;
 
-        $this->put("/admin/laboratorium/{$lab->id}", [
+        $this->put("/admin/informasi-publik/laboratorium/{$lab->id}", [
             'nama_lab' => 'Lab Foto Baru',
         ])->assertSessionHasNoErrors();
 
@@ -84,7 +99,7 @@ class LaboratoriumFotoTest extends TestCase
         $lama = $lab->foto;
 
         // Modal edit mengirim POST + _method=put agar file ikut terkirim.
-        $this->post("/admin/laboratorium/{$lab->id}", [
+        $this->post("/admin/informasi-publik/laboratorium/{$lab->id}", [
             '_method' => 'put',
             'nama_lab' => $lab->nama_lab,
             'foto' => UploadedFile::fake()->image('baru.png'),
@@ -96,5 +111,16 @@ class LaboratoriumFotoTest extends TestCase
         $this->assertNotSame($lama, $lab->foto);
         Storage::disk('public')->assertMissing($lama);
         Storage::disk('public')->assertExists($lab->foto);
+    }
+
+    public function test_destroy_menghapus_baris_dan_foto(): void
+    {
+        $lab = $this->buatLabDenganFoto();
+        $path = $lab->foto;
+
+        $this->delete("/admin/informasi-publik/laboratorium/{$lab->id}")->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('laboratorium_landings', ['id' => $lab->id]);
+        Storage::disk('public')->assertMissing($path);
     }
 }

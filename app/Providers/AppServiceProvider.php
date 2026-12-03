@@ -14,6 +14,7 @@ use App\Models\Admin\Inventaris;
 use App\Models\Admin\JenisBarang;
 use App\Models\Admin\Kategori;
 use App\Models\Admin\Laboratorium;
+use App\Models\Admin\LaboratoriumLanding;
 use App\Models\Admin\Panduan;
 use App\Models\Admin\Peminjaman;
 use App\Models\Admin\PeminjamanDetail;
@@ -85,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
             FeedbackPertanyaan::class,
             Berita::class,
             Panduan::class,
+            LaboratoriumLanding::class,
             StrukturOrganisasi::class,
             RequestBarang::class,
         ] as $model) {

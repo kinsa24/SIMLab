@@ -22,7 +22,7 @@ const KARTU = [
     <div class="font-sans space-y-6" aria-hidden="true">
         <SkeletonPageHero variant="compact" />
 
-        <SkeletonTabs :tabs="5" />
+        <SkeletonTabs :tabs="6" />
 
         <div class="space-y-6">
             <section

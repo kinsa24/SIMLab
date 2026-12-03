@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\FeedbackKategoriController;
 use App\Http\Controllers\Admin\FeedbackPertanyaanController;
 use App\Http\Controllers\Admin\InformasiPublik\BeritaController as BeritaAdminController;
 use App\Http\Controllers\Admin\InformasiPublik\InformasiPublikController;
+use App\Http\Controllers\Admin\InformasiPublik\LaboratoriumLandingController;
 use App\Http\Controllers\Admin\InformasiPublik\PanduanController as PanduanAdminController;
 use App\Http\Controllers\Admin\InformasiPublik\PengaturanLandingController;
 use App\Http\Controllers\Admin\InformasiPublik\StrukturOrganisasiController;
@@ -223,6 +224,12 @@ $ruteStaf = function (): void {
         Route::post('/berita', [BeritaAdminController::class, 'store'])->name('informasi-publik.berita.store');
         Route::put('/berita/{berita}', [BeritaAdminController::class, 'update'])->name('informasi-publik.berita.update');
         Route::delete('/berita/{berita}', [BeritaAdminController::class, 'destroy'])->name('informasi-publik.berita.destroy');
+
+        Route::get('/laboratorium', [InformasiPublikController::class, 'index'])
+            ->defaults('tab', 'laboratorium')->name('informasi-publik.laboratorium');
+        Route::post('/laboratorium', [LaboratoriumLandingController::class, 'store'])->name('informasi-publik.laboratorium.store');
+        Route::put('/laboratorium/{laboratoriumLanding}', [LaboratoriumLandingController::class, 'update'])->name('informasi-publik.laboratorium.update');
+        Route::delete('/laboratorium/{laboratoriumLanding}', [LaboratoriumLandingController::class, 'destroy'])->name('informasi-publik.laboratorium.destroy');
 
         Route::get('/struktur-organisasi', [InformasiPublikController::class, 'index'])
             ->defaults('tab', 'struktur')->name('informasi-publik.struktur');

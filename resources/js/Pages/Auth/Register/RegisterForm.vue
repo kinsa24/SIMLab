@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { UserPlus } from "lucide-vue-next";
 import CountdownAlert from "@/Components/Alert/CountdownAlert.vue";
 import CaptchaField from "@/Components/Captcha/CaptchaField.vue";
 import InputError from "@/Components/Input/InputError.vue";
@@ -239,7 +240,7 @@ const isLockout = computed(() =>
             :disabled="form.processing"
             class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2C4768] px-5 pb-3 pt-3 text-lg font-medium text-center text-white transition duration-200 hover:bg-[#16253C] disabled:cursor-not-allowed disabled:opacity-60"
         >
-            <i class="bi bi-person-plus text-lg leading-none" />
+            <UserPlus class="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{{ form.processing ? "Memproses..." : "Registrasi" }}</span>
         </button>
     </form>
