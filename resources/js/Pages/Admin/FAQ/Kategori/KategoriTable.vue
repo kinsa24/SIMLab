@@ -26,7 +26,8 @@ const emit = defineEmits<{
 const columns = [
     { label: "No", align: "center" as const, width: "56px" },
     { label: "Kategori" },
-    { label: "Jumlah FAQ", align: "center" as const, width: "120px" },
+    { label: "Jumlah FAQ", align: "right" as const, width: "120px" },
+    { label: "", width: "48px" }, // spacer
     { label: "Aksi", align: "center" as const, width: "72px" },
 ];
 </script>
@@ -57,9 +58,10 @@ const columns = [
                 <td class="!text-gray-800 dark:!text-white/90">
                     {{ row.nama }}
                 </td>
-                <td class="!text-center">
+                <td class="!text-right tabular-nums">
                     {{ row.faqs_count ?? 0 }}
                 </td>
+                <td></td>
                 <td class="!whitespace-nowrap !text-center">
                     <ActionDropdown>
                         <ActionDropdownItem :icon="SquarePen" label="Edit" @click="emit('edit', row)" />

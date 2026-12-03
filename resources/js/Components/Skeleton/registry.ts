@@ -24,6 +24,7 @@ import LaporanStokOpnameSkeleton from "@/Pages/Admin/Laporan/StokOpname/Skeleton
 import LaporanStokOpnameDetailSkeleton from "@/Pages/Admin/Laporan/StokOpname/SkeletonShow.vue";
 import FaqAdminSkeleton from "@/Pages/Admin/FAQ/Main/Skeleton.vue";
 import FeedbackAdminSkeleton from "@/Pages/Admin/Feedback/Main/Skeleton.vue";
+import FeedbackPertanyaanSkeleton from "@/Pages/Admin/Feedback/Pertanyaan/Skeleton.vue";
 import UserMahasiswaSkeleton from "@/Pages/Admin/User/Mahasiswa/Skeleton.vue";
 import UserDosenSkeleton from "@/Pages/Admin/User/Dosen/Skeleton.vue";
 import UserLaboranSkeleton from "@/Pages/Admin/User/Laboran/Skeleton.vue";
@@ -99,6 +100,7 @@ const DAFTAR: EntriSkeleton[] = [
 
     { pola: /^\/admin\/faq$/, skeleton: FaqAdminSkeleton },
     { pola: /^\/admin\/feedback$/, skeleton: FeedbackAdminSkeleton },
+    { pola: /^\/admin\/feedback\/kategori\/[^/]+\/pertanyaan$/, skeleton: FeedbackPertanyaanSkeleton },
     { pola: /^\/admin\/users\/mahasiswa$/, skeleton: UserMahasiswaSkeleton },
     { pola: /^\/admin\/users\/dosen$/, skeleton: UserDosenSkeleton },
     { pola: /^\/admin\/users\/laboran$/, skeleton: UserLaboranSkeleton },

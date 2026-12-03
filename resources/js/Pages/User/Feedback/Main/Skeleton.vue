@@ -16,7 +16,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
 
         <!-- Kartu form: FormFeedback.vue -->
         <section
-            class="min-w-0 space-y-5 sm:mx-auto sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-6"
+            class="mx-auto w-full max-w-xl min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6"
         >
             <div class="w-full space-y-5">
                 <!-- Layanan -->
@@ -25,14 +25,14 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                     <Skeleton class="mt-1.5 h-10 w-full rounded-lg" />
                 </div>
 
-                <!-- Kotak pesan panduan -->
-                <Skeleton class="h-14 w-full rounded-xl" />
-
-                <!-- Tingkat kepuasan 1–5 -->
-                <div class="min-w-0">
-                    <Skeleton class="mx-auto h-3 w-48 max-w-full" />
-                    <div class="mt-2 flex items-center justify-center gap-2">
-                        <Skeleton v-for="opsi in 5" :key="opsi" class="size-8 rounded-full" />
+                <!-- Daftar pertanyaan: tiap pertanyaan punya 5 pilihan bulatan -->
+                <div class="space-y-4">
+                    <div v-for="pertanyaan in 2" :key="pertanyaan" class="space-y-2">
+                        <Skeleton class="h-2.5 w-48 max-w-full" />
+                        <div v-for="opsi in 5" :key="opsi" class="flex items-center gap-2.5">
+                            <Skeleton class="size-4 shrink-0 rounded-full" />
+                            <Skeleton class="h-2.5 w-28 max-w-full" />
+                        </div>
                     </div>
                 </div>
 

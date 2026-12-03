@@ -27,7 +27,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
             v-bind="{ ...forwarded, ...$attrs }"
             :class="
                 cn(
-                    'relative z-50 min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900',
+                    // Lebar kotak isi mengikuti kotak dropdown (trigger) dan tidak
+                    // melebihi viewport; teks opsi panjang membungkus ke bawah.
+                    'relative z-50 w-[var(--reka-select-trigger-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900',
                     props.class,
                 )
             "

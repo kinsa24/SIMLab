@@ -3,7 +3,7 @@ import SearchBar from "@/Components/Search/SearchBar.vue";
 import DataTable from "@/Components/Table/DataTable.vue";
 import ActionDropdown from "@/Components/Dropdown/ActionDropdown.vue";
 import ActionDropdownItem from "@/Components/Dropdown/ActionDropdownItem.vue";
-import { SquarePen, Trash2 } from "lucide-vue-next";
+import { ListChecks, SquarePen, Trash2 } from "lucide-vue-next";
 import type { FeedbackKategori } from "@/types/models";
 
 defineProps<{
@@ -20,14 +20,15 @@ const emit = defineEmits<{
     (e: "update:search", value: string): void;
     (e: "update:currentPage", value: number): void;
     (e: "edit", kategori: FeedbackKategori): void;
+    (e: "pertanyaan", kategori: FeedbackKategori): void;
     (e: "delete", kategori: FeedbackKategori): void;
 }>();
 
 const columns = [
     { label: "No", align: "center" as const, width: "56px" },
-    { label: "Kategori" },
-    { label: "Pesan Panduan", width: "32%" },
-    { label: "Jumlah Feedback", align: "center" as const, width: "140px" },
+    { label: "Kategori Layanan" },
+    { label: "Jumlah Feedback", align: "right" as const, width: "150px" },
+    { label: "Jumlah Pertanyaan", align: "right" as const, width: "200px" },
     { label: "Aksi", align: "center" as const, width: "72px" },
 ];
 </script>
@@ -58,15 +59,15 @@ const columns = [
                 <td class="!text-gray-800 dark:!text-white/90">
                     {{ row.nama }}
                 </td>
-                <td class="!whitespace-normal">
-                    <span v-if="row.pesan" class="text-gray-600 dark:text-gray-300">{{ row.pesan }}</span>
-                    <span v-else class="text-xs text-gray-400 dark:text-gray-500">Tanpa pesan</span>
-                </td>
-                <td class="!text-center">
+                <td class="!text-right tabular-nums">
                     {{ row.feedbacks_count ?? 0 }}
+                </td>
+                <td class="!text-right tabular-nums">
+                    {{ row.pertanyaans_count ?? 0 }}
                 </td>
                 <td class="!whitespace-nowrap !text-center">
                     <ActionDropdown>
+                        <ActionDropdownItem :icon="ListChecks" label="Kelola Pertanyaan" @click="emit('pertanyaan', row)" />
                         <ActionDropdownItem :icon="SquarePen" label="Edit" @click="emit('edit', row)" />
                         <ActionDropdownItem :icon="Trash2" label="Hapus" variant="danger" @click="emit('delete', row)" />
                     </ActionDropdown>

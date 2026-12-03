@@ -24,12 +24,13 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
         <SkeletonTableCard
             min-width="0"
             :columns="[
-                { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
-                { width: '20%' },
-                { width: '16%' },
-                { width: '150px', align: 'center', bar: 'mx-auto h-5 w-24 rounded-lg' },
+                { width: '30px', align: 'center', bar: 'mx-auto h-3 w-5' },
+                { width: '18%' },
+                { width: '15%' },
+                { width: '130px', align: 'center', bar: 'mx-auto h-5 w-24 rounded-lg' },
                 {},
-                { width: '120px', align: 'center', bar: 'mx-auto h-3 w-16' },
+                { width: '170px', align: 'center', bar: 'mx-auto h-3 w-16' },
+                { width: '80px', align: 'center', bar: 'mx-auto h-5 w-12 rounded-md' },
             ]"
             :filters="['w-full rounded-lg sm:max-w-sm', 'w-40 rounded-lg']"
         />

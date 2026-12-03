@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Admin\Feedback;
+use App\Models\Admin\FeedbackJawaban;
 use App\Models\Admin\FeedbackKategori;
 use App\Models\Admin\Peminjaman;
 use App\Models\Admin\PeminjamanDetail;
@@ -259,10 +259,11 @@ class DashboardService
     }
 
     /**
-     * Grafik feedback: distribusi kepuasan (rating 1–5) yang bisa dipotong per
-     * tahun dan per kategori. Dikirim sebagai kubus renggang (sparse cube) `sel`
-     * agar frontend bisa menjumlahkan sendiri sesuai filter tahun + kategori
-     * tanpa request ulang.
+     * Grafik feedback: distribusi kepuasan (nilai jawaban 1–5) yang bisa
+     * dipotong per tahun dan per kategori. Setiap jawaban pertanyaan dihitung
+     * satu data. Dikirim sebagai kubus renggang (sparse cube) `sel` agar
+     * frontend bisa menjumlahkan sendiri sesuai filter tahun + kategori tanpa
+     * request ulang.
      *
      * Kolom minimal diambil dari database lalu dikelompokkan di PHP (aman untuk
      * MySQL production dan SQLite tes), sama seperti grafikPeminjaman().
@@ -271,8 +272,9 @@ class DashboardService
      */
     public function grafikFeedback(): array
     {
-        $feedbacks = Feedback::query()
-            ->select('feedback_kategori_id', 'rating', 'created_at')
+        $jawabans = FeedbackJawaban::query()
+            ->join('feedbacks', 'feedbacks.id', '=', 'feedback_jawabans.feedback_id')
+            ->select('feedbacks.feedback_kategori_id', 'feedbacks.created_at', 'feedback_jawabans.nilai')
             ->get();
 
         /** @var array<int, true> $tahun */
@@ -281,11 +283,11 @@ class DashboardService
         /** @var array<string, int> $sel */
         $sel = [];
 
-        foreach ($feedbacks as $feedback) {
-            $y = (int) $feedback->created_at->year;
+        foreach ($jawabans as $jawaban) {
+            $y = (int) $jawaban->created_at->year;
             $tahun[$y] = true;
 
-            $key = $y.'|'.$feedback->feedback_kategori_id.'|'.$feedback->rating;
+            $key = $y.'|'.$jawaban->feedback_kategori_id.'|'.$jawaban->nilai;
             $sel[$key] = ($sel[$key] ?? 0) + 1;
         }
 

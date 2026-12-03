@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FeedbackKategoriRequest;
 use App\Models\Admin\FeedbackKategori;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Kategori layanan feedback (CRUD). Dihapus hanya bila belum dipakai feedback
- * mana pun, supaya konteks kategori pada feedback lama tidak hilang.
+ * Kategori layanan feedback (CRUD). Kategori boleh dihapus walau sudah punya
+ * feedback; seluruh feedback pada kategori itu ikut dihapus agar tidak ada
+ * data yatim. Pertanyaan kategori terhapus otomatis lewat foreign key.
  */
 class FeedbackKategoriController extends Controller
 {
@@ -29,11 +31,12 @@ class FeedbackKategoriController extends Controller
 
     public function destroy(FeedbackKategori $feedbackKategori): RedirectResponse
     {
-        if ($feedbackKategori->feedbacks()->exists()) {
-            return redirect()->back()->with('error', 'Kategori tidak dapat dihapus karena sudah dipakai feedback.');
-        }
-
-        $feedbackKategori->delete();
+        DB::transaction(function () use ($feedbackKategori) {
+            // Hapus feedback kategori ini lebih dulu (jawaban ikut terhapus
+            // lewat cascade), lalu kategorinya.
+            $feedbackKategori->feedbacks()->delete();
+            $feedbackKategori->delete();
+        });
 
         return redirect()->back()->with('success', 'Kategori feedback berhasil dihapus.');
     }

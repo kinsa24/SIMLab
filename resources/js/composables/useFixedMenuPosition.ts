@@ -20,8 +20,14 @@ export function useFixedMenuPosition(
         const gap = 8;
         const menuWidth = menuRef.value?.offsetWidth ?? rect.width;
         const menuHeight = menuRef.value?.offsetHeight ?? 0;
+
+        // Utamakan rata kiri dengan tombol. Bila menu melebar sampai melewati
+        // tepi kanan layar, geser ke kiri agar tepi kanan menu sejajar dengan
+        // tepi kanan tombol — posisi tetap di bawah tombol, hanya tidak keluar layar.
+        const mepetKanan = rect.left + menuWidth > window.innerWidth - gap;
+        const leftAwal = mepetKanan ? rect.right - menuWidth : rect.left;
         const maxLeft = window.innerWidth - menuWidth - gap;
-        const left = Math.min(Math.max(rect.left, gap), Math.max(maxLeft, gap));
+        const left = Math.min(Math.max(leftAwal, gap), Math.max(maxLeft, gap));
 
         let top = rect.bottom + gap;
         if (

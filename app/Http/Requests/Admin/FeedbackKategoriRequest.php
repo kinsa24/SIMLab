@@ -13,14 +13,11 @@ class FeedbackKategoriRequest extends FormRequest
         return true;
     }
 
-    /** Trim input; pesan kosong disimpan sebagai null. */
+    /** Trim input. */
     protected function prepareForValidation(): void
     {
-        $pesan = $this->input('pesan');
-
         $this->merge([
             'nama' => is_string($this->input('nama')) ? trim($this->input('nama')) : $this->input('nama'),
-            'pesan' => is_string($pesan) && trim($pesan) !== '' ? trim($pesan) : null,
         ]);
     }
 
@@ -38,7 +35,6 @@ class FeedbackKategoriRequest extends FormRequest
                 'max:255',
                 Rule::unique('feedback_kategoris', 'nama')->ignore($feedbackKategori?->id ?? $feedbackKategori),
             ],
-            'pesan' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -46,7 +42,6 @@ class FeedbackKategoriRequest extends FormRequest
     {
         return [
             'nama' => 'nama kategori',
-            'pesan' => 'pesan panduan',
         ];
     }
 
@@ -58,7 +53,6 @@ class FeedbackKategoriRequest extends FormRequest
         return [
             'nama.required' => 'Nama kategori wajib diisi.',
             'nama.unique' => 'Nama kategori sudah digunakan.',
-            'pesan.max' => 'Pesan panduan maksimal 500 karakter.',
         ];
     }
 }

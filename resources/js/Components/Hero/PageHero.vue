@@ -22,6 +22,11 @@ const props = withDefaults(
          */
         parentHref?: string;
         /**
+         * href per segmen breadcrumb (indeks mengikuti urutan segmen). Bila diisi,
+         * menimpa `parentHref` untuk segmen tersebut. `null` = teks biasa.
+         */
+        breadcrumbLinks?: (string | null)[];
+        /**
          * full: tinggi besar, untuk halaman detail yang punya kartu ringkasan menimpa banner.
          * compact: tinggi ringkas, untuk halaman daftar tanpa kartu ringkasan.
          */
@@ -51,6 +56,7 @@ const props = withDefaults(
         subtitle: undefined,
         icon: null,
         parentHref: undefined,
+        breadcrumbLinks: undefined,
         variant: "compact",
         titleClass: undefined,
         overlap: false,
@@ -68,6 +74,21 @@ const parts = computed(() =>
 
 /** Breadcrumb tampil hanya jika ada >= 2 tingkat (pemisah `>` atau `›`). */
 const showBreadcrumb = computed(() => parts.value.length >= 2);
+
+/**
+ * Segmen breadcrumb beserta href masing-masing. Segmen terakhir tidak pernah
+ * berupa tautan. `breadcrumbLinks` menang atas `parentHref` untuk segmen yang
+ * sama, sehingga breadcrumb bertingkat bisa menuju halaman berbeda.
+ */
+const partItems = computed(() =>
+    parts.value.map((label, index) => ({
+        label,
+        href:
+            index < parts.value.length - 1
+                ? (props.breadcrumbLinks?.[index] ?? props.parentHref ?? null)
+                : null,
+    })),
+);
 
 /** Semua item menu (level atas + submenu) dari sidebar admin & mahasiswa. */
 const menuItems = [...menuGroups, ...userMenuGroups].flatMap((g) => g.items);
@@ -153,18 +174,18 @@ const subtitleVisibilityClass = computed(() => (props.blank ? "invisible lg:visi
             <p v-if="showBreadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-white/70">
                 <component :is="resolvedIcon" v-if="resolvedIcon" class="size-3.5 shrink-0" aria-hidden="true" />
 
-                <template v-for="(segment, index) in parts" :key="index">
+                <template v-for="(item, index) in partItems" :key="index">
                     <span v-if="index > 0" aria-hidden="true">›</span>
 
                     <Link
-                        v-if="index < parts.length - 1 && parentHref"
-                        :href="parentHref"
+                        v-if="item.href"
+                        :href="item.href"
                         class="hover:text-white hover:underline underline-offset-2"
                     >
-                        {{ segment }}
+                        {{ item.label }}
                     </Link>
 
-                    <span v-else>{{ segment }}</span>
+                    <span v-else>{{ item.label }}</span>
                 </template>
             </p>
 

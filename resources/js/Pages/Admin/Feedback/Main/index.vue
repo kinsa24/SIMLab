@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRef } from "vue";
 import AdminLayout from "@/Layouts/AdminLayouts/index.vue";
-import { Head } from "@inertiajs/vue3";
+import { Head, router } from "@inertiajs/vue3";
 import ConfirmDialog from "@/Components/Modal/ConfirmDialog.vue";
 import HeroButton from "@/Components/Button/HeroButton.vue";
 import PageHero from "@/Components/Hero/PageHero.vue";
@@ -36,6 +36,7 @@ const props = defineProps<{
 
 const {
     activeTab,
+    setActiveTab,
     search,
     filterKategori,
     kategoriOptions,
@@ -69,6 +70,11 @@ const {
     openKategoriDeleteDialog,
     confirmKategoriDelete,
 } = useFeedbackKategori(toRef(props, "kategoriList"), toRef(props, "kategoriMeta"));
+
+/** Buka halaman kelola pertanyaan untuk satu kategori. */
+function kelolaPertanyaan(kategori: FeedbackKategori): void {
+    router.visit(stafPath(`/admin/feedback/kategori/${kategori.id}/pertanyaan`));
+}
 </script>
 
 <template>
@@ -88,7 +94,7 @@ const {
                 </template>
             </PageHero>
 
-            <TabNav v-model="activeTab" />
+            <TabNav :model-value="activeTab" @update:model-value="setActiveTab" />
 
             <!-- Tab: Feedback (read-only) -->
             <template v-if="activeTab === 'feedback'">
@@ -123,6 +129,7 @@ const {
                 :loading="kategoriLoading"
                 @update:current-page="kategoriGoToPage"
                 @edit="openEditKategori"
+                @pertanyaan="kelolaPertanyaan"
                 @delete="openKategoriDeleteDialog"
             />
         </div>
@@ -140,7 +147,7 @@ const {
         <ConfirmDialog
             v-model:open="showKategoriDeleteDialog"
             title="Hapus Kategori?"
-            :description="`Kategori '${kategoriToDelete?.nama ?? ''}' akan dihapus permanen. Kategori yang sudah dipakai feedback tidak dapat dihapus.`"
+            :description="`Kategori '${kategoriToDelete?.nama ?? ''}' akan dihapus permanen. Seluruh feedback dan pertanyaan pada kategori ini ikut terhapus.`"
             confirm-label="Hapus"
             danger
             @confirm="confirmKategoriDelete"

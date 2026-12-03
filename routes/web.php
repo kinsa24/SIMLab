@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FaqKategoriController;
 use App\Http\Controllers\Admin\FeedbackController as FeedbackAdminController;
 use App\Http\Controllers\Admin\FeedbackKategoriController;
+use App\Http\Controllers\Admin\FeedbackPertanyaanController;
 use App\Http\Controllers\Admin\InformasiPublik\BeritaController as BeritaAdminController;
 use App\Http\Controllers\Admin\InformasiPublik\InformasiPublikController;
 use App\Http\Controllers\Admin\InformasiPublik\PanduanController as PanduanAdminController;
@@ -193,6 +194,16 @@ $ruteStaf = function (): void {
     Route::post('/feedback/kategori', [FeedbackKategoriController::class, 'store'])->name('feedback.kategori.store');
     Route::put('/feedback/kategori/{feedbackKategori}', [FeedbackKategoriController::class, 'update'])->name('feedback.kategori.update');
     Route::delete('/feedback/kategori/{feedbackKategori}', [FeedbackKategoriController::class, 'destroy'])->name('feedback.kategori.destroy');
+
+    // Kelola pertanyaan per kategori layanan (halaman terpisah per kategori).
+    Route::get('/feedback/kategori/{feedbackKategori}/pertanyaan', [FeedbackPertanyaanController::class, 'index'])
+        ->name('feedback.kategori.pertanyaan');
+    Route::post('/feedback/kategori/{feedbackKategori}/pertanyaan', [FeedbackPertanyaanController::class, 'store'])
+        ->name('feedback.kategori.pertanyaan.store');
+    Route::put('/feedback/pertanyaan/{feedbackPertanyaan}', [FeedbackPertanyaanController::class, 'update'])
+        ->name('feedback.pertanyaan.update');
+    Route::delete('/feedback/pertanyaan/{feedbackPertanyaan}', [FeedbackPertanyaanController::class, 'destroy'])
+        ->name('feedback.pertanyaan.destroy');
 
     Route::prefix('informasi-publik')->group(function () {
         Route::get('/', fn () => redirect(staf_route('informasi-publik.pengaturan')))->name('informasi-publik');

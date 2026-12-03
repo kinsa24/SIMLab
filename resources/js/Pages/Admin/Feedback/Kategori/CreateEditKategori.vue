@@ -40,19 +40,6 @@ const emit = defineEmits<{
                 <InputError :message="form.errors.nama" />
             </div>
 
-            <div>
-                <InputLabel for="pesan" value="Pesan Panduan" />
-                <textarea
-                    id="pesan"
-                    v-model="form.pesan"
-                    rows="3"
-                    maxlength="500"
-                    class="mt-1.5 block w-full resize-none rounded-lg border border-input bg-muted px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-0"
-                    placeholder="Opsional. Pesan ini tampil di kotak panduan user saat kategori ini dipilih."
-                />
-                <InputError :message="form.errors.pesan" />
-            </div>
-
             <div class="flex justify-end gap-3 pt-2">
                 <SecondaryButton
                     class="bg-gray-200 hover:!bg-red-500/10 hover:!text-red-600 dark:bg-gray-800 dark:hover:!bg-red-500/15 dark:hover:!text-red-400"

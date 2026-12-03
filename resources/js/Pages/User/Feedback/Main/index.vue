@@ -21,7 +21,7 @@ defineProps<{
         <div class="font-sans space-y-6">
             <PageHero
                 title="Feedback"
-                subtitle="Bantu kami memperbaiki layanan laboratorium lewat rating dan saran Anda."
+                subtitle="Bantu kami memperbaiki layanan laboratorium lewat penilaian dan saran Anda."
                 variant="compact"
             />
 

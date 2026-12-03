@@ -1,13 +1,19 @@
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import { toast } from "vue-sonner";
 import { useUserRoute } from "@/composables/useUserRoute";
 
-/** Opsi kategori layanan dari backend: label dinamis + pesan panduan opsional. */
+/** Satu pertanyaan milik kategori layanan terpilih. */
+export interface OpsiPertanyaanFeedback {
+    id: number;
+    pertanyaan: string;
+}
+
+/** Opsi kategori layanan dari backend: label dinamis + daftar pertanyaan. */
 export interface OpsiKategoriFeedback {
     value: number;
     label: string;
-    pesan: string | null;
+    pertanyaan: OpsiPertanyaanFeedback[];
 }
 
 /** Opsi tingkat kepuasan dari backend: [{ value: 1..5, label }]. */
@@ -17,19 +23,11 @@ export interface OpsiRatingFeedback {
 }
 
 /**
- * Pesan umum yang tampil di kotak panduan bila kategori terpilih belum punya
- * pesan khusus dari admin. Tidak menyebut "kategori" dan tidak mengandaikan
- * pilihan apa pun — umum namun konkret soal pelayanan laboratorium.
- */
-export const PESAN_UMUM =
-    "Sampaikan penilaian dan saran Anda setelah menggunakan layanan laboratorium. Tulis dengan jujur — setiap masukan kami pakai untuk memperbaiki kualitas pelayanan ke depan.";
-
-/**
- * Logika halaman "Feedback" sisi pengguna: form penilaian kepuasan layanan,
- * pesan panduan yang mengikuti pilihan, dan submit.
+ * Logika halaman "Feedback" sisi pengguna: form penilaian kepuasan per
+ * pertanyaan (skala 1–5) dan submit.
  *
- * Opsi kategori & rating datang dari backend sebagai props; tidak ada label
- * yang di-hardcode di sini.
+ * Opsi kategori, pertanyaan, & skala datang dari backend sebagai props; tidak
+ * ada label yang di-hardcode di sini.
  */
 export function useFeedback(
     kategoriOptions: OpsiKategoriFeedback[],
@@ -39,25 +37,32 @@ export function useFeedback(
 
     const form = useForm({
         feedback_kategori_id: "" as number | "",
-        rating: "" as number | "",
         masukan: "",
+        // Kunci = id pertanyaan, nilai = 1..5 atau "" bila belum dijawab.
+        jawaban: {} as Record<number, number | "">,
     });
 
-    /**
-     * Isi kotak panduan:
-     * - belum ada pilihan -> kosong (kotak tetap ada, hanya belum berisi);
-     * - kategori punya pesan -> pesan kategori (arahan admin);
-     * - kategori tanpa pesan -> pesan umum.
-     */
-    const pesanPanduan = computed(() => {
+    /** Pertanyaan milik kategori yang sedang dipilih. */
+    const pertanyaanAktif = computed(() => {
         if (form.feedback_kategori_id === "") {
-            return "";
+            return [];
         }
 
-        const kategori = kategoriOptions.find((opt) => opt.value === form.feedback_kategori_id);
-
-        return kategori?.pesan?.trim() ? kategori.pesan : PESAN_UMUM;
+        return kategoriOptions.find((opt) => opt.value === form.feedback_kategori_id)?.pertanyaan ?? [];
     });
+
+    /** Ada pertanyaan yang harus dijawab untuk kategori terpilih. */
+    const adaPertanyaan = computed(() => pertanyaanAktif.value.length > 0);
+
+    // Setiap kali kategori berganti, siapkan slot jawaban baru (kosong).
+    watch(
+        () => form.feedback_kategori_id,
+        () => {
+            form.jawaban = Object.fromEntries(
+                pertanyaanAktif.value.map((pertanyaan) => [pertanyaan.id, ""]),
+            ) as Record<number, number | "">;
+        },
+    );
 
     /** Ada pilihan layanan yang bisa dipilih (kategori dibuat admin). */
     const adaKategori = computed(() => kategoriOptions.length > 0);
@@ -65,10 +70,18 @@ export function useFeedback(
     function kosongkanForm() {
         form.reset();
         form.clearErrors();
+        form.jawaban = {};
     }
 
     function submit() {
-        form.post(to("feedback.store"), {
+        form.transform((data) => ({
+            ...data,
+            feedback_kategori_id: data.feedback_kategori_id === "" ? null : data.feedback_kategori_id,
+            jawaban: Object.entries(data.jawaban).map(([id, nilai]) => ({
+                feedback_pertanyaan_id: Number(id),
+                nilai: nilai === "" ? null : nilai,
+            })),
+        })).post(to("feedback.store"), {
             preserveScroll: true,
             onSuccess: () => {
                 toast.success("Feedback terkirim");
@@ -80,7 +93,8 @@ export function useFeedback(
     return {
         form,
         ratingOptions,
-        pesanPanduan,
+        pertanyaanAktif,
+        adaPertanyaan,
         adaKategori,
         kosongkanForm,
         submit,

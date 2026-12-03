@@ -56,6 +56,7 @@ function toggleMenu() {
         <button
             type="button"
             :id="props.id"
+            :title="selectedLabel"
             @click="toggleMenu"
             class="ui-input-field flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-gray-200 bg-white text-gray-800 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:hover:bg-gray-800"
             :class="[
@@ -97,14 +98,14 @@ function toggleMenu() {
                     v-if="dropdownOpen"
                     ref="menuRef"
                     :style="menuStyle"
-                    class="fixed z-50 w-max max-w-[min(320px,calc(100vw-32px))] origin-top rounded-lg border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+                    class="fixed z-50 w-max max-w-[min(28rem,calc(100vw-16px))] origin-top rounded-lg border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
                 >
                     <!-- Semua (hanya jika placeholder diisi) -->
                     <button
                         v-if="props.placeholder"
                         type="button"
                         @click="selectOption('')"
-                        class="block w-full whitespace-nowrap rounded-lg text-left text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+                        class="block w-full whitespace-normal break-words rounded-lg text-left leading-snug text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
                         :class="[
                             compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm',
                             {
@@ -122,7 +123,7 @@ function toggleMenu() {
                             :key="opt.id"
                             type="button"
                             @click="selectOption(opt.id)"
-                            class="block w-full whitespace-nowrap rounded-lg text-left text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+                            class="block w-full whitespace-normal break-words rounded-lg text-left leading-snug text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
                             :class="[
                                 compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm',
                                 {

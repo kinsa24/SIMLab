@@ -231,7 +231,7 @@ const tooltip = computed(() => {
         <div class="flex shrink-0 items-start justify-between gap-3">
             <div class="min-w-0">
                 <p class="text-sm font-semibold text-gray-800 dark:text-white/90">Grafik Feedback</p>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500">Distribusi kepuasan layanan</p>
+                <p class="text-[11px] text-gray-400 dark:text-gray-500">Distribusi kepuasan tiap jawaban</p>
             </div>
         </div>
 

@@ -9,6 +9,7 @@ use App\Models\Admin\Berita;
 use App\Models\Admin\Faq;
 use App\Models\Admin\FaqKategori;
 use App\Models\Admin\FeedbackKategori;
+use App\Models\Admin\FeedbackPertanyaan;
 use App\Models\Admin\Inventaris;
 use App\Models\Admin\JenisBarang;
 use App\Models\Admin\Kategori;
@@ -81,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
             Faq::class,
             FaqKategori::class,
             FeedbackKategori::class,
+            FeedbackPertanyaan::class,
             Berita::class,
             Panduan::class,
             StrukturOrganisasi::class,

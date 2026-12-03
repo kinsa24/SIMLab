@@ -4,7 +4,6 @@ import { useMasterCrud } from "@/composables/useMasterCrud";
 
 interface FeedbackKategoriForm {
     nama: string;
-    pesan: string;
 }
 
 /**
@@ -25,13 +24,13 @@ export function useFeedbackKategori(
         url: stafPath("/admin/feedback"),
         searchParam: "kategori_q",
         pageParam: "kategori_page",
+        // Pertahankan tab aktif di URL saat mencari/memaginasi kategori.
+        extraParams: () => ({ tab: "kategori" }),
         formDefaults: {
             nama: "",
-            pesan: "",
         },
         toForm: (item) => ({
             nama: item.nama,
-            pesan: item.pesan ?? "",
         }),
         searchFields: (item) => [item.nama],
         urls: {

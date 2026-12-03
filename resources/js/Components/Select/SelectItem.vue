@@ -19,7 +19,9 @@ const forwardedProps = useForwardProps(delegatedProps);
         v-bind="forwardedProps"
         :class="
             cn(
-                'relative flex w-full cursor-pointer select-none items-center justify-between rounded-md px-3 py-2 text-sm text-gray-800 outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-gray-100 dark:text-white/90 dark:data-[highlighted]:bg-gray-800',
+                'relative flex w-full cursor-pointer select-none items-center justify-between gap-2 whitespace-normal rounded-md px-3 py-2 text-sm text-gray-800 outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-gray-100 dark:text-white/90 dark:data-[highlighted]:bg-gray-800',
+                // Label opsi panjang membungkus, bukan meluber keluar menu.
+                '[&>span:first-child]:min-w-0 [&>span:first-child]:break-words',
                 props.class,
             )
         "

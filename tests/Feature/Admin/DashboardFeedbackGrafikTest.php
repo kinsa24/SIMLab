@@ -35,13 +35,12 @@ class DashboardFeedbackGrafikTest extends TestCase
         return $this->app->make(DashboardService::class)->grafikFeedback();
     }
 
-    private function buatFeedback(FeedbackKategori $kategori, int $rating, string $createdAt): Feedback
+    private function buatFeedback(FeedbackKategori $kategori, int $nilai, string $createdAt): Feedback
     {
         $feedback = new Feedback([
             'user_type' => 'mahasiswa',
             'user_id' => $this->mahasiswa->id,
             'feedback_kategori_id' => $kategori->id,
-            'rating' => $rating,
             'masukan' => 'Masukan uji',
         ]);
 
@@ -49,10 +48,17 @@ class DashboardFeedbackGrafikTest extends TestCase
         $feedback->created_at = $createdAt;
         $feedback->save();
 
+        // Setiap jawaban dihitung satu data pada grafik.
+        $feedback->jawaban()->create([
+            'feedback_pertanyaan_id' => null,
+            'pertanyaan' => 'Pertanyaan uji',
+            'nilai' => $nilai,
+        ]);
+
         return $feedback;
     }
 
-    public function test_distribusi_dikelompokkan_per_tahun_kategori_dan_rating(): void
+    public function test_distribusi_dikelompokkan_per_tahun_kategori_dan_nilai(): void
     {
         $sarana = FeedbackKategori::create(['nama' => 'Sarana Lab']);
         $pelayanan = FeedbackKategori::create(['nama' => 'Pelayanan']);

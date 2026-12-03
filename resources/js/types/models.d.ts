@@ -168,20 +168,39 @@ export interface Pengadaan {
 export interface FeedbackKategori {
     id: number;
     nama: string;
-    /** Pesan panduan opsional yang tampil di kotak pesan halaman user. */
-    pesan?: string | null;
     feedbacks_count?: number;
+    pertanyaans_count?: number;
+    pertanyaans?: FeedbackPertanyaan[];
+}
+
+/** Pertanyaan penilaian milik satu kategori layanan feedback. */
+export interface FeedbackPertanyaan {
+    id: number;
+    feedback_kategori_id: number;
+    pertanyaan: string;
+    /** Jumlah jawaban yang sudah masuk untuk pertanyaan ini (opsional). */
+    jawaban_count?: number;
+}
+
+/** Satu jawaban pertanyaan pada satu kiriman feedback (skala 1–5). */
+export interface FeedbackJawaban {
+    id: number;
+    /** Salinan teks pertanyaan saat dijawab. */
+    pertanyaan: string;
+    nilai: number;
 }
 
 export interface Feedback {
     id: number;
     user_id: number;
     feedback_kategori_id: number;
-    rating: number;
-    masukan: string;
+    masukan: string | null;
+    /** Rata-rata nilai jawaban (dihitung backend untuk tampilan admin). */
+    rata?: number | null;
     created_at: string;
     kategori?: FeedbackKategori | null;
     user?: User | null;
+    jawaban?: FeedbackJawaban[];
 }
 
 /** Angka ringkasan (4 kartu) pada tab Feedback admin. */

@@ -12,12 +12,27 @@ const props = defineProps<{
 const labelRating = (rating: number) =>
     props.ratingOptions.find((opt) => opt.value === rating)?.label ?? String(rating);
 
+/** Rata-rata jawaban satu kiriman; backend sudah mengirim `rata` bila ada. */
+const rataItem = (item: Feedback): number | null => {
+    if (typeof item.rata === "number") {
+        return item.rata;
+    }
+
+    const nilai = (item.jawaban ?? []).map((jawaban) => jawaban.nilai);
+
+    if (!nilai.length) {
+        return null;
+    }
+
+    return nilai.reduce((jumlah, n) => jumlah + n, 0) / nilai.length;
+};
+
 const badgeClass = (rating: number) => {
     if (rating <= 2) {
         return "bg-red-500/10 text-red-600 dark:bg-red-500/15 dark:text-red-400";
     }
 
-    if (rating === 3) {
+    if (rating < 4) {
         return "bg-amber-500/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400";
     }
 
@@ -47,7 +62,7 @@ const badgeClass = (rating: number) => {
                 <thead>
                     <tr class="border-b border-border text-[13px] font-semibold text-foreground">
                         <th class="px-4 py-3 sm:px-5">Layanan</th>
-                        <th class="w-40 px-4 py-3 sm:px-5">Tingkat Kepuasan</th>
+                        <th class="w-40 px-4 py-3 sm:px-5">Rata-rata Kepuasan</th>
                         <th class="px-4 py-3 sm:px-5">Masukan & Saran</th>
                     </tr>
                 </thead>
@@ -62,15 +77,19 @@ const badgeClass = (rating: number) => {
                         </td>
 
                         <td class="px-4 py-3 sm:px-5">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs"
-                                :class="badgeClass(item.rating)"
-                            >
-                                {{ item.rating }}/5 · {{ labelRating(item.rating) }}
-                            </span>
+                            <template v-if="rataItem(item) !== null">
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs"
+                                    :class="badgeClass(rataItem(item) as number)"
+                                >
+                                    {{ (rataItem(item) as number).toFixed(1).replace(".", ",") }}/5 ·
+                                    {{ labelRating(Math.round(rataItem(item) as number)) }}
+                                </span>
+                            </template>
+                            <span v-else class="text-xs text-muted-foreground">-</span>
                         </td>
 
-                        <td class="px-4 py-3 whitespace-normal sm:px-5">{{ item.masukan }}</td>
+                        <td class="px-4 py-3 whitespace-normal sm:px-5">{{ item.masukan || "-" }}</td>
                     </tr>
                 </tbody>
             </table>

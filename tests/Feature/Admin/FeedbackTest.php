@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Admin\Admin;
 use App\Models\Admin\Feedback;
 use App\Models\Admin\FeedbackKategori;
+use App\Models\Admin\FeedbackPertanyaan;
 use App\Models\Laboran;
 use App\Models\Mahasiswa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,7 +14,8 @@ use Tests\TestCase;
 
 /**
  * Menu Feedback area staf: 4 kartu ringkasan + rekap per kategori (tab
- * Feedback) dan CRUD kategori (tab Kategori). Dapat diakses admin & laboran.
+ * Feedback), CRUD kategori, dan CRUD pertanyaan per kategori. Dapat diakses
+ * admin & laboran.
  */
 class FeedbackTest extends TestCase
 {
@@ -41,6 +43,15 @@ class FeedbackTest extends TestCase
         $this->kategoriBaik = FeedbackKategori::create(['nama' => 'Sarana Lab']);
         $this->kategoriBuruk = FeedbackKategori::create(['nama' => 'Pelayanan Admin']);
 
+        FeedbackPertanyaan::create([
+            'feedback_kategori_id' => $this->kategoriBaik->id,
+            'pertanyaan' => 'Bagaimana sarana laboratorium?',
+        ]);
+        FeedbackPertanyaan::create([
+            'feedback_kategori_id' => $this->kategoriBuruk->id,
+            'pertanyaan' => 'Bagaimana pelayanan admin?',
+        ]);
+
         $this->mahasiswa = Mahasiswa::create([
             'identifier' => '71000001',
             'nama_lengkap' => 'Pengirim Satu',
@@ -60,17 +71,26 @@ class FeedbackTest extends TestCase
 
     private function buatFeedback(
         FeedbackKategori $kategori,
-        int $rating,
+        int $nilai,
         string $masukan = 'Masukan',
         ?Mahasiswa $oleh = null,
     ): Feedback {
-        return Feedback::create([
+        $feedback = Feedback::create([
             'user_type' => 'mahasiswa',
             'user_id' => ($oleh ?? $this->mahasiswa)->id,
             'feedback_kategori_id' => $kategori->id,
-            'rating' => $rating,
             'masukan' => $masukan,
         ]);
+
+        $pertanyaan = $kategori->pertanyaans()->firstOrFail();
+
+        $feedback->jawaban()->create([
+            'feedback_pertanyaan_id' => $pertanyaan->id,
+            'pertanyaan' => $pertanyaan->pertanyaan,
+            'nilai' => $nilai,
+        ]);
+
+        return $feedback;
     }
 
     public function test_statistik_dan_rekap_terendah_dulu(): void
@@ -144,6 +164,7 @@ class FeedbackTest extends TestCase
         $this->assertSame(1, $jumlah('Budi'));
         $this->assertSame(1, $jumlah('71000042'));
         $this->assertSame(1, $jumlah('Sarana Lab'));
+        $this->assertSame(1, $jumlah('sarana laboratorium'));
     }
 
     public function test_filter_kategori(): void
@@ -194,33 +215,29 @@ class FeedbackTest extends TestCase
                 ->has('kategoriList', 1)
                 ->where('kategoriMeta.total', 1)
                 ->where('kategoriList.0.nama', 'Sarana Lab')
-                ->where('kategoriList.0.feedbacks_count', 2));
+                ->where('kategoriList.0.feedbacks_count', 2)
+                ->where('kategoriList.0.pertanyaans_count', 1));
     }
 
     public function test_admin_dapat_membuat_mengubah_dan_menghapus_kategori(): void
     {
         $this->post(route('feedback.kategori.store'), [
             'nama' => 'Kebersihan',
-            'pesan' => 'Nilai kebersihan ruang lab.',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('feedback_kategoris', [
             'nama' => 'Kebersihan',
-            'pesan' => 'Nilai kebersihan ruang lab.',
         ]);
 
         $kategori = FeedbackKategori::where('nama', 'Kebersihan')->firstOrFail();
 
         $this->put(route('feedback.kategori.update', $kategori->id), [
             'nama' => 'Kebersihan Ruang',
-            'pesan' => '',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
-        // Pesan kosong disimpan sebagai null.
         $this->assertDatabaseHas('feedback_kategoris', [
             'id' => $kategori->id,
             'nama' => 'Kebersihan Ruang',
-            'pesan' => null,
         ]);
 
         $this->delete(route('feedback.kategori.destroy', $kategori->id))
@@ -239,18 +256,97 @@ class FeedbackTest extends TestCase
             ->assertSessionHasErrors('nama');
     }
 
-    public function test_kategori_yang_dipakai_feedback_tidak_bisa_dihapus(): void
+    public function test_kategori_yang_punya_feedback_tetap_bisa_dihapus_beserta_feedbacknya(): void
     {
-        $this->buatFeedback($this->kategoriBaik, 5);
+        $feedback = $this->buatFeedback($this->kategoriBaik, 5);
 
         $this->delete(route('feedback.kategori.destroy', $this->kategoriBaik->id))
             ->assertRedirect()
-            ->assertSessionHas('error');
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('feedback_kategoris', ['id' => $this->kategoriBaik->id]);
+        $this->assertDatabaseMissing('feedback_kategoris', ['id' => $this->kategoriBaik->id]);
+        $this->assertDatabaseMissing('feedbacks', ['id' => $feedback->id]);
+        $this->assertDatabaseMissing('feedback_jawabans', ['feedback_id' => $feedback->id]);
+        // Pertanyaan kategori ikut terhapus lewat cascade.
+        $this->assertDatabaseMissing('feedback_pertanyaans', ['feedback_kategori_id' => $this->kategoriBaik->id]);
     }
 
-    public function test_laboran_dapat_mengakses_dan_mengelola_kategori(): void
+    public function test_halaman_kelola_pertanyaan_menampilkan_daftar(): void
+    {
+        $this->get(route('feedback.kategori.pertanyaan', $this->kategoriBaik->id))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Feedback/Pertanyaan/index')
+                ->where('kategori.id', $this->kategoriBaik->id)
+                ->where('kategori.nama', 'Sarana Lab')
+                ->has('pertanyaans', 1)
+                ->where('pertanyaans.0.pertanyaan', 'Bagaimana sarana laboratorium?'));
+    }
+
+    public function test_admin_dapat_membuat_mengubah_dan_menghapus_pertanyaan(): void
+    {
+        $this->post(route('feedback.kategori.pertanyaan.store', $this->kategoriBaik->id), [
+            'pertanyaan' => 'Bagaimana kebersihan ruang?',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('feedback_pertanyaans', [
+            'feedback_kategori_id' => $this->kategoriBaik->id,
+            'pertanyaan' => 'Bagaimana kebersihan ruang?',
+        ]);
+
+        $pertanyaan = FeedbackPertanyaan::where('pertanyaan', 'Bagaimana kebersihan ruang?')->firstOrFail();
+
+        $this->put(route('feedback.pertanyaan.update', $pertanyaan->id), [
+            'pertanyaan' => 'Bagaimana kebersihan laboratorium?',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('feedback_pertanyaans', [
+            'id' => $pertanyaan->id,
+            'pertanyaan' => 'Bagaimana kebersihan laboratorium?',
+        ]);
+
+        $this->delete(route('feedback.pertanyaan.destroy', $pertanyaan->id))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('feedback_pertanyaans', ['id' => $pertanyaan->id]);
+    }
+
+    public function test_pertanyaan_harus_unik_dalam_satu_kategori(): void
+    {
+        $this->post(route('feedback.kategori.pertanyaan.store', $this->kategoriBaik->id), [
+            'pertanyaan' => 'Bagaimana sarana laboratorium?',
+        ])->assertSessionHasErrors('pertanyaan');
+
+        $this->post(route('feedback.kategori.pertanyaan.store', $this->kategoriBaik->id), [
+            'pertanyaan' => '',
+        ])->assertSessionHasErrors('pertanyaan');
+
+        // Pertanyaan yang sama boleh dipakai di kategori lain.
+        $this->post(route('feedback.kategori.pertanyaan.store', $this->kategoriBuruk->id), [
+            'pertanyaan' => 'Bagaimana sarana laboratorium?',
+        ])->assertSessionHasNoErrors();
+    }
+
+    public function test_menghapus_pertanyaan_tidak_menghapus_riwayat_jawaban(): void
+    {
+        $feedback = $this->buatFeedback($this->kategoriBaik, 5);
+        $pertanyaan = $this->kategoriBaik->pertanyaans()->firstOrFail();
+
+        $this->delete(route('feedback.pertanyaan.destroy', $pertanyaan->id))->assertRedirect();
+
+        $this->assertDatabaseMissing('feedback_pertanyaans', ['id' => $pertanyaan->id]);
+
+        // Jawaban tetap tersimpan dengan salinan teks pertanyaan.
+        $this->assertDatabaseHas('feedback_jawabans', [
+            'feedback_id' => $feedback->id,
+            'feedback_pertanyaan_id' => null,
+            'pertanyaan' => 'Bagaimana sarana laboratorium?',
+            'nilai' => 5,
+        ]);
+    }
+
+    public function test_laboran_dapat_mengakses_dan_mengelola_kategori_dan_pertanyaan(): void
     {
         $laboran = Laboran::create([
             'username' => 'rina.lab',
@@ -272,6 +368,19 @@ class FeedbackTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('feedback_kategoris', ['nama' => 'Kebersihan']);
+
+        $this->get(route('laboran.feedback.kategori.pertanyaan', $this->kategoriBaik->id))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Admin/Feedback/Pertanyaan/index'));
+
+        $this->post(route('laboran.feedback.kategori.pertanyaan.store', $this->kategoriBaik->id), [
+            'pertanyaan' => 'Bagaimana kenyamanan ruang?',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('feedback_pertanyaans', [
+            'feedback_kategori_id' => $this->kategoriBaik->id,
+            'pertanyaan' => 'Bagaimana kenyamanan ruang?',
+        ]);
     }
 
     public function test_mahasiswa_tidak_dapat_mengakses_menu_admin(): void

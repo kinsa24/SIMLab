@@ -8,15 +8,22 @@ import AlertCard from "@/Components/Card/AlertCard.vue";
 import ConfirmDialog from "@/Components/Modal/ConfirmDialog.vue";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/Select";
 import { useFeedback, type OpsiKategoriFeedback, type OpsiRatingFeedback } from "./composables/useFeedback";
-import InfoBox from "@/Components/Card/InfoBox.vue";
-import StarRating from "@/Components/Rating/StarRating.vue";
+import SkalaKepuasan from "@/Components/Rating/SkalaKepuasan.vue";
 
 const props = defineProps<{
     kategoriOptions: OpsiKategoriFeedback[];
     ratingOptions: OpsiRatingFeedback[];
 }>();
 
-const { form, ratingOptions, pesanPanduan, adaKategori, kosongkanForm, submit } = useFeedback(props.kategoriOptions, props.ratingOptions);
+const {
+    form,
+    ratingOptions,
+    pertanyaanAktif,
+    adaPertanyaan,
+    adaKategori,
+    kosongkanForm,
+    submit,
+} = useFeedback(props.kategoriOptions, props.ratingOptions);
 
 const INPUT_CLASS =
     "mt-1.5 block w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-0";
@@ -27,13 +34,17 @@ const konfirmasiBatal = ref(false);
 // Isian lanjutan hanya tampil setelah layanan dipilih
 const layananDipilih = computed(() => Boolean(form.feedback_kategori_id));
 
-// Nama layanan untuk judul papan informasi
-const namaLayanan = computed(() => props.kategoriOptions.find((opt) => opt.value === form.feedback_kategori_id)?.label ?? "layanan");
+// Tombol kirim hanya aktif bila layanan punya pertanyaan & tidak sedang diproses.
+const bisaKirim = computed(() => adaKategori.value && adaPertanyaan.value && !form.processing);
+
+// Error per pertanyaan (kunci `jawaban.<index>.nilai` dari backend).
+const errorJawaban = (index: number): string | undefined =>
+    (form.errors as unknown as Record<string, string | undefined>)[`jawaban.${index}.nilai`];
 </script>
 
 <template>
-    <!-- Desktop: kartu di tengah dengan lebar terbatas. Mobile: tetap seperti semula -->
-    <section class="min-w-0 space-y-5 sm:mx-auto sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-6">
+    <!-- Kartu di tengah dengan lebar terbatas di semua ukuran layar -->
+    <section class="mx-auto w-full max-w-xl min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6">
         <AlertCard v-if="!adaKategori" variant="amber" rounded="xl" padding="p-3" class="text-xs">
             Pilihan layanan belum tersedia. Silakan coba lagi nanti.
         </AlertCard>
@@ -42,7 +53,7 @@ const namaLayanan = computed(() => props.kategoriOptions.find((opt) => opt.value
             <div class="w-full min-w-0">
                 <InputLabel for="feedback_kategori_id" value="Layanan yang Dinilai" required />
                 <Select v-model="form.feedback_kategori_id">
-                    <SelectTrigger id="feedback_kategori_id" class="mt-1.5 w-full !text-sm bg-muted dark:bg-muted">
+                    <SelectTrigger id="feedback_kategori_id" class="mt-1.5 !text-sm bg-muted dark:bg-muted">
                         <SelectValue placeholder="Pilih layanan" />
                     </SelectTrigger>
                     <SelectContent>
@@ -63,29 +74,36 @@ const namaLayanan = computed(() => props.kategoriOptions.find((opt) => opt.value
                 leave-to-class="-translate-y-1 opacity-0"
             >
                 <div v-if="layananDipilih" class="space-y-5">
-                    <!-- Papan informasi: mengikuti layanan yang dipilih -->
-                    <InfoBox
-                        :judul="namaLayanan"
-                        :pesan="pesanPanduan"
-                        kosong="Belum ada informasi untuk layanan ini."
-                    />
+                    <AlertCard v-if="!adaPertanyaan" variant="amber" rounded="xl" padding="p-3" class="text-xs">
+                        Belum ada pertanyaan untuk layanan ini. Silakan pilih layanan lain atau coba lagi nanti.
+                    </AlertCard>
 
-                    <!-- Tingkat kepuasan 1–5 (bintang) -->
-                    <div class="min-w-0">
-                        <InputLabel value="Bagaimana tingkat kepuasan Anda?" class="text-center text-[14px]" />
-                        <StarRating v-model="form.rating" :options="ratingOptions" name="rating" label="Rating" class="mt-1.5" />
-                        <InputError :message="form.errors.rating" />
+                    <!-- Daftar pertanyaan: tiap pertanyaan dijawab dengan skala 1–5 -->
+                    <div v-else class="space-y-5">
+                        <div v-for="(pertanyaan, index) in pertanyaanAktif" :key="pertanyaan.id" class="min-w-0">
+                            <InputLabel :value="`${index + 1}. ${pertanyaan.pertanyaan}`" required />
+                            <SkalaKepuasan
+                                v-model="form.jawaban[pertanyaan.id]"
+                                :options="ratingOptions"
+                                :name="`jawaban_${pertanyaan.id}`"
+                                :label="pertanyaan.pertanyaan"
+                                class="mt-2"
+                            />
+                            <InputError :message="errorJawaban(index)" />
+                        </div>
+
+                        <InputError :message="form.errors.jawaban" />
                     </div>
 
-                    <!-- Masukan & saran -->
+                    <!-- Masukan & saran (opsional) -->
                     <div>
-                        <InputLabel for="masukan" value="Sampaikan Masukan dan Saran Anda" required />
+                        <InputLabel for="masukan" value="Masukan dan Saran (opsional)" />
                         <textarea
                             id="masukan"
                             v-model="form.masukan"
                             rows="5"
                             maxlength="2000"
-                            placeholder="Tulis masukkan dan saran Anda di sini..."
+                            placeholder="Tulis masukan dan saran Anda di sini..."
                             :class="TEXTAREA_CLASS"
                         />
                         <InputError :message="form.errors.masukan" />
@@ -98,7 +116,7 @@ const namaLayanan = computed(() => props.kategoriOptions.find((opt) => opt.value
                         </SecondaryButton>
 
                         <PrimaryButton
-                            :disabled="form.processing || !adaKategori"
+                            :disabled="!bisaKirim"
                             :show-icon="true"
                             class="flex-1 bg-[linear-gradient(to_top_left,#395D93_0%,#2B4770_25%,#1E314E_60%)] !text-white transition hover:brightness-110 sm:flex-none"
                         >
