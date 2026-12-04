@@ -44,6 +44,7 @@ text-scan-*.txt
 AGENTS.md
 OPENCODE.MD
 skills-lock.json
+/simlab.und/
 
 # Database & dump
 *.sql

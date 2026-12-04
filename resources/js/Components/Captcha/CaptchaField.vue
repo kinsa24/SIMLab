@@ -41,7 +41,7 @@ const emit = defineEmits<{
             <button
                 type="button"
                 aria-label="Muat ulang captcha"
-                class="flex items-center border-l border-gray-300 px-3 text-gray-500 transition hover:text-gray-800"
+                class="flex items-center border-l border-gray-300 px-2.5 text-gray-500 transition hover:text-gray-800"
                 @click="emit('refresh')"
             >
                 <svg
@@ -65,7 +65,7 @@ const emit = defineEmits<{
                 :src="src"
                 alt="Captcha"
                 title="Klik untuk memuat ulang"
-                class="w-[160px] cursor-pointer border-l border-gray-300"
+                class="w-32 shrink-0 cursor-pointer border-l border-gray-300 sm:w-40"
                 @click="emit('refresh')"
             />
         </div>

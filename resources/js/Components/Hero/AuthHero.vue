@@ -3,7 +3,7 @@ import DotDecorations from "@/Components/Decoration/DotDecorations.vue";
 </script>
 
 <template>
-    <div class="relative hidden w-full flex-col items-center overflow-hidden px-12 py-14 font-jakarta lg:flex lg:w-[62%]">
+    <div class="relative hidden w-full flex-col items-center overflow-hidden px-6 py-10 font-jakarta lg:flex lg:min-w-0 lg:flex-1 lg:px-10 xl:px-12 xl:py-14">
         <!-- Lapisan 1: foto background -->
         <img
             src="/images/Menara-Pinisi-UNM.jpg"
@@ -26,17 +26,17 @@ import DotDecorations from "@/Components/Decoration/DotDecorations.vue";
         </div>
 
         <!-- Lapisan 5: teks dan logo (atas) -->
-        <div class="relative z-10 mt-12 w-full max-w-none text-center">
+        <div class="relative z-10 mt-8 w-full max-w-[44rem] text-center xl:mt-12">
             <img
                 src="/images/UNM_JTIK1.svg"
                 alt="JTIK UNM - Informatics & Computer Engineering"
-                class="mx-auto mb-6 h-28 w-auto object-contain"
+                class="mx-auto mb-5 h-20 w-auto object-contain xl:mb-6 xl:h-28"
             />
-            <p class="text-[16px] font-medium leading-snug text-[#393d43]">
-                <span class="block whitespace-nowrap font-[Lora] text-[20px] font-medium tracking-wide text-[#393d43]">
+            <p class="font-medium leading-snug text-[#393d43]">
+                <span class="block font-[Lora] text-[16px] font-medium tracking-wide xl:text-[20px]">
                     Selamat Datang di Sistem Informasi Manajemen Laboratorium
                 </span>
-                <span class="mt-2 block whitespace-nowrap font-[Sora] text-[24px] font-bold tracking-tight">
+                <span class="mt-2 block font-[Sora] text-[18px] font-bold tracking-tight xl:text-[24px]">
                     Jurusan Teknik Informatika dan Komputer Universitas Negeri Makassar
                 </span>
             </p>
