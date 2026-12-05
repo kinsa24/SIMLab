@@ -34,7 +34,9 @@ const isFaqActive = computed(
 );
 const showFaq = computed(() => {
     const user = (page.props.auth as { user?: { role?: string } } | undefined)?.user;
-    return user?.role !== "admin";
+    // FAQ publik hanya untuk area user. Laboran punya menu "Kelola FAQ"
+    // sendiri di sidebar, dan `to('faq')` selalu mengarah ke area mahasiswa.
+    return user?.role === "mahasiswa" || user?.role === "dosen";
 });
 
 const handleToggle = () => {

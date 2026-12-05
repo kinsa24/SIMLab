@@ -134,6 +134,7 @@ const isLockout = computed(() =>
                 class="block w-full rounded-md border border-gray-300 bg-white py-3 pl-11 pr-4 text-[14px] text-gray-800 placeholder-gray-400 focus:border-[#395D93] focus:outline-none"
             />
             <InputError :message="form.errors.email" />
+            <p class="mt-1.5 text-xs text-gray-500">*Gunakan email aktif karena akan diverifikasi</p>
         </div>
 
         <!-- Prodi -->
