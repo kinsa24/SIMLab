@@ -58,7 +58,7 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'identifier.required' => 'NIM/NIP/username wajib diisi.',
+            'identifier.required' => 'NIM/Email wajib diisi.',
             'password.required' => 'Password wajib diisi.',
             'captcha.required' => 'Kode captcha wajib diisi.',
             'captcha.captcha' => 'Kode captcha salah.',

@@ -4,6 +4,7 @@ import { Link } from "@inertiajs/vue3";
 import { LogIn } from "lucide-vue-next";
 import CountdownAlert from "@/Components/Alert/CountdownAlert.vue";
 import CaptchaField from "@/Components/Captcha/CaptchaField.vue";
+import InputError from "@/Components/Input/InputError.vue";
 import type { useLogin } from "./composables/useLogin";
 
 const props = defineProps<{
@@ -27,17 +28,6 @@ const emailBelumDiverifikasi = computed(() =>
         (message) => typeof message === "string" && /belum diverifikasi/i.test(message),
     ),
 );
-
-// Ringkasan error login ditampilkan dalam satu kotak di atas form,
-// bukan lagi di bawah masing-masing input.
-const loginErrors = computed(() => {
-    const errors = props.form.errors;
-
-    return [errors.identifier, errors.password, errors.captcha]
-        .filter((message): message is string => Boolean(message))
-        .filter((message) => !/Terlalu banyak percobaan/.test(message))
-        .filter((message, index, semua) => semua.indexOf(message) === index);
-});
 </script>
 
 <template>
@@ -51,31 +41,6 @@ const loginErrors = computed(() => {
 
         <!-- Hitung mundur lockout -->
         <CountdownAlert v-if="isLockout" :message="form.errors.identifier ?? ''" @expire="form.clearErrors('identifier')" />
-
-        <!-- Ringkasan error login -->
-        <div
-            v-if="loginErrors.length"
-            role="alert"
-            class="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="mt-0.5 h-4 w-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.8"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.34 3.94l-8.4 14.55A1.5 1.5 0 003.24 21h17.52a1.5 1.5 0 001.3-2.51l-8.4-14.55a1.5 1.5 0 00-2.6 0z"
-                />
-            </svg>
-            <div class="space-y-0.5">
-                <p v-for="message in loginErrors" :key="message">{{ message }}</p>
-            </div>
-        </div>
 
         <p v-if="emailBelumDiverifikasi" class="text-xs text-gray-500 sm:text-sm">
             Belum menerima kode?
@@ -115,6 +80,7 @@ const loginErrors = computed(() => {
                     form.errors.identifier ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-[#395D93]',
                 ]"
             />
+            <InputError v-if="!isLockout" :message="form.errors.identifier" />
         </div>
 
         <!-- Password -->
@@ -190,11 +156,12 @@ const loginErrors = computed(() => {
             <div class="mt-0.1 text-right">
                 <Link href="/lupa-password" class="text-xs font-medium text-indigo-600 hover:text-indigo-500"> Lupa Password? </Link>
             </div>
+            <InputError :message="form.errors.password" />
         </div>
 
         <!-- Captcha -->
         <div class="-mt-2">
-            <CaptchaField v-model="form.captcha" :src="captchaSrc" @refresh="refreshCaptcha" />
+            <CaptchaField v-model="form.captcha" :src="captchaSrc" :error="form.errors.captcha" @refresh="refreshCaptcha" />
         </div>
 
         <!-- Login -->
