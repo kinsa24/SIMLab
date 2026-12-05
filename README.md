@@ -476,8 +476,9 @@ Setelah mengubah, jalankan `php artisan config:cache`.
 - Upload divalidasi tipe dan ukuran; file pendukung/foto disimpan di disk privat dan diunduh lewat otorisasi pemilik.
 - Password di-hash dan atribut sensitif disembunyikan dari serialisasi.
 - Header keamanan: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Permitted-Cross-Domain-Policies`, HSTS (saat HTTPS), `X-Powered-By` dihapus.
+- `Content-Security-Policy` berbasis nonce: script inline dan `@routes` Ziggy memakai nonce, font di-self-host, allowlist Cloudflare Insights, Google Maps, dan WebSocket Reverb. Header dilewati saat Vite dev server aktif (`public/hot`).
+- Origin WebSocket Reverb di CSP dibaca dari `config/reverb.php`, sedangkan browser memakai `VITE_REVERB_*`. Pastikan keduanya identik dan build ulang frontend setelah `REVERB_*` berubah.
 - Channel broadcast privat memakai guard dan tipe akun.
-- CSP belum diaktifkan karena halaman memakai script inline (`@routes` Ziggy dan handler `onload`). Jika ingin CSP ketat, pindahkan script tersebut ke file eksternal atau gunakan nonce.
 
 ---
 

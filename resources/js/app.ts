@@ -1,3 +1,8 @@
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/roboto/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/inter";
+
 import "./bootstrap";
 
 import { createInertiaApp, router } from "@inertiajs/vue3";

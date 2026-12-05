@@ -1,10 +1,11 @@
 import { ref, watch, type Ref } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import { getJson } from "@/lib/http";
 import type { AuditEntri, AuditRingkas } from "@/types/models";
 
 // Jejak audit sebuah baris (label kecil di modal admin).
-// Endpoint hanya mengizinkan admin; laboran menerima 403 dan
-// label otomatis kosong (tanpa error tampil).
+// Endpoint hanya mengizinkan admin; laboran memakai komponen halaman yang
+// sama, jadi permintaan dilewati lebih awal agar tidak menghasilkan 403.
 
 const KOSONG: AuditRingkas = { ubah: null, verifikasi: null };
 
@@ -13,9 +14,11 @@ export function useAudit(
     id: Ref<number | null | undefined>,
 ) {
     const data = ref<AuditRingkas>({ ...KOSONG });
+    const halaman = usePage();
+    const bolehMemuat = () => halaman.props.auth?.user?.role === "admin";
 
     const muat = async (nilai: number | null | undefined) => {
-        if (!nilai) {
+        if (!nilai || !bolehMemuat()) {
             data.value = { ...KOSONG };
             return;
         }

@@ -13,23 +13,27 @@ export default {
         extend: {
             fontFamily: {
                 sans: [
+                    '"Roboto Variable"',
                     "Roboto",
                     "Arial",
                     "Tahoma",
                     "sans-serif",
                 ],
                 jakarta: [
+                    '"Plus Jakarta Sans Variable"',
                     '"Plus Jakarta Sans"',
                     "Arial",
                     "sans-serif",
                 ],
                 nunito: [
+                    '"Roboto Variable"',
                     "Roboto",
                     "Arial",
                     "Tahoma",
                     "sans-serif",
                 ],
                 inter: [
+                    '"Inter Variable"',
                     "Inter",
                     "-apple-system",
                     "BlinkMacSystemFont",
