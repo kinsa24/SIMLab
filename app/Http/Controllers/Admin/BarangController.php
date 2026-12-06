@@ -205,21 +205,44 @@ class BarangController extends Controller
 
     public function destroy(Barang $barang): RedirectResponse
     {
-        $jumlahRiwayat = $barang->barangMasuks()->count();
+        $nama = $barang->nama_barang;
 
-        if ($jumlahRiwayat > 0) {
+        // Barang yang masih dipakai peminjaman berjalan tidak boleh diarsipkan
+        // agar proses penyerahan dan pengembalian tidak kehilangan barangnya.
+        $peminjamanAktif = $barang->peminjamanDetails()
+            ->whereIn('status', ['menunggu', 'disetujui', 'dipinjam', 'menunggu_pengembalian'])
+            ->count();
+
+        if ($peminjamanAktif > 0) {
             return back()->with(
                 'error',
-                "Barang \"{$barang->nama_barang}\" tidak dapat dihapus karena sudah memiliki {$jumlahRiwayat} riwayat barang masuk."
+                "Barang \"{$nama}\" tidak dapat dihapus karena masih dipakai pada {$peminjamanAktif} peminjaman yang belum selesai."
             );
         }
 
-        $nama = $barang->nama_barang;
+        // Unit fisik yang masih tercatat tidak boleh hilang dari pencatatan.
+        $stokBekas = $this->stokBekasService->jumlah($barang);
 
-        if ($barang->gambar) {
-            Storage::disk('public')->delete($barang->gambar);
+        if ((int) $barang->stok > 0 || $stokBekas > 0) {
+            return back()->with(
+                'error',
+                "Barang \"{$nama}\" tidak dapat dihapus karena masih memiliki stok ({$barang->stok} baru, {$stokBekas} bekas). Koreksi stok lewat Stok Opname hingga 0 terlebih dahulu."
+            );
         }
 
+        // Opname yang belum final masih memakai snapshot barang ini.
+        $opnameBerjalan = $barang->stokOpnameItems()
+            ->whereHas('stokOpname', fn ($query) => $query->where('status', '!=', 'selesai'))
+            ->exists();
+
+        if ($opnameBerjalan) {
+            return back()->with(
+                'error',
+                "Barang \"{$nama}\" tidak dapat dihapus karena masih tercatat pada stok opname yang belum difinalisasi."
+            );
+        }
+
+        // Soft delete: baris dan gambar tetap disimpan agar riwayat utuh.
         $barang->delete();
 
         return back()->with(
@@ -386,7 +409,10 @@ class BarangController extends Controller
 
     private function generateKodeBarang(string $prefix): string
     {
-        $last = Barang::where('kode_barang', 'like', $prefix.'%')
+        // Kode barang tetap unik walau barang sudah diarsipkan, jadi barang
+        // terhapus ikut dihitung agar nomornya tidak dipakai ulang.
+        $last = Barang::withTrashed()
+            ->where('kode_barang', 'like', $prefix.'%')
             ->lockForUpdate()
             ->orderByDesc('kode_barang')
             ->first();

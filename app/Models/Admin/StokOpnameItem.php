@@ -85,6 +85,7 @@ class StokOpnameItem extends Model
 
     public function barang(): BelongsTo
     {
-        return $this->belongsTo(Barang::class);
+        // Riwayat opname tetap menampilkan barang yang sudah diarsipkan.
+        return $this->belongsTo(Barang::class)->withTrashed();
     }
 }

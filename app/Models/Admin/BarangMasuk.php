@@ -24,6 +24,7 @@ class BarangMasuk extends Model
 
     public function barang()
     {
-        return $this->belongsTo(Barang::class);
+        // Riwayat pengadaan tetap menampilkan barang yang sudah diarsipkan.
+        return $this->belongsTo(Barang::class)->withTrashed();
     }
 }

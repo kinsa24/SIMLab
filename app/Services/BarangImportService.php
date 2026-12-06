@@ -321,7 +321,9 @@ class BarangImportService
     /** Nomor urut terakhir untuk prefix (0 jika belum ada barang berprefix itu). */
     private function nomorTerakhir(string $prefix): int
     {
-        $last = Barang::where('kode_barang', 'like', $prefix.'%')
+        // Kode barang tetap unik walau barang sudah diarsipkan.
+        $last = Barang::withTrashed()
+            ->where('kode_barang', 'like', $prefix.'%')
             ->orderByDesc('kode_barang')
             ->first();
 

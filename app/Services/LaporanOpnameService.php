@@ -222,7 +222,8 @@ class LaporanOpnameService
      */
     private function filteredQuery(?string $sumber, string $periode, bool $semuaSumber): Builder
     {
-        return Barang::query()
+        // Laporan historis tetap memuat barang yang sudah diarsipkan.
+        return Barang::withTrashed()
             ->join('satuans', 'satuans.id', '=', 'barangs.satuan_id')
             ->join('barang_masuks', 'barang_masuks.barang_id', '=', 'barangs.id')
             ->join('pengadaans', 'pengadaans.id', '=', 'barang_masuks.pengadaan_id')

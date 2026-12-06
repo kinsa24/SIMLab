@@ -44,7 +44,8 @@ class StokBekas extends Model
 
     public function barang(): BelongsTo
     {
-        return $this->belongsTo(Barang::class);
+        // Saldo bekas barang arsip tetap terbaca untuk riwayat.
+        return $this->belongsTo(Barang::class)->withTrashed();
     }
 
     public function laboratorium(): BelongsTo

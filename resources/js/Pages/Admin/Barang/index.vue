@@ -126,7 +126,7 @@ const {
         <ConfirmDialog
             v-model:open="showDeleteDialog"
             title="Hapus Barang?"
-            :description="`Barang ${barangToDelete?.nama_barang ?? ''} akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`"
+            :description="`Barang ${barangToDelete?.nama_barang ?? ''} akan dihapus.`"
             confirm-label="Hapus"
             danger
             @confirm="confirmDelete"

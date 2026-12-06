@@ -60,6 +60,7 @@ class PeminjamanDetail extends Model
 
     public function barang(): BelongsTo
     {
-        return $this->belongsTo(Barang::class);
+        // Riwayat peminjaman harus tetap menampilkan barang yang sudah diarsipkan.
+        return $this->belongsTo(Barang::class)->withTrashed();
     }
 }

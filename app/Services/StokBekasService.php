@@ -58,10 +58,12 @@ class StokBekasService
             ->sum('jumlah');
     }
 
-    /** Total unit bekas seluruh barang (dipakai kartu ringkasan). */
+    /** Total unit bekas barang aktif (dipakai kartu ringkasan). */
     public function total(): int
     {
-        return (int) StokBekas::query()->sum('jumlah');
+        return (int) StokBekas::query()
+            ->whereIn('barang_id', Barang::query()->select('id'))
+            ->sum('jumlah');
     }
 
     /**

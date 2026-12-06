@@ -5,6 +5,7 @@ namespace App\Models\Admin;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property int $id
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $laboratorium_id
  * @property string|null $spesifikasi
  * @property string|null $gambar
+ * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read string|null $url_gambar
  * @property-read JenisBarang $jenis
  * @property-read Kategori $kategori
@@ -29,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Barang extends Model
 {
+    use SoftDeletes;
+
     /**
      * Ambang "stok menipis" (stok 1..5). Satu-satunya sumber angka ambang
      * di backend; konsisten dengan MENIPIS_MAX di useBarang.ts (halaman Barang).
@@ -100,7 +104,7 @@ class Barang extends Model
             for ($i = 0; $i < self::TOKEN_PANJANG; $i++) {
                 $token .= self::TOKEN_ALPHABET[random_int(0, strlen(self::TOKEN_ALPHABET) - 1)];
             }
-        } while (self::query()->where('token', $token)->exists());
+        } while (self::withTrashed()->where('token', $token)->exists());
 
         return $token;
     }
@@ -147,5 +151,17 @@ class Barang extends Model
     public function stokBekas(): HasMany
     {
         return $this->hasMany(StokBekas::class, 'barang_id');
+    }
+
+    /** Dipakai untuk memastikan barang tidak dihapus saat peminjaman berjalan. */
+    public function peminjamanDetails(): HasMany
+    {
+        return $this->hasMany(PeminjamanDetail::class, 'barang_id');
+    }
+
+    /** Dipakai untuk memastikan barang tidak dihapus saat opname belum final. */
+    public function stokOpnameItems(): HasMany
+    {
+        return $this->hasMany(StokOpnameItem::class, 'barang_id');
     }
 }
