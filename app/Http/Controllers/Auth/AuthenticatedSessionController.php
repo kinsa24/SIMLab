@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
                 ?? Auth::guard('dosen')->user());
 
         if ($user) {
-            $this->recordLogin($user, $request);
+            $this->recordLogin($user);
         }
 
         if (Auth::guard('admin')->check() || Auth::guard('laboran')->check()) {
@@ -45,15 +45,11 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Catat waktu login, dan simpan flag apakah ini login pertama kali.
+     * Catat waktu login terakhir pengguna.
      */
-    private function recordLogin(Authenticatable $user, Request $request): void
+    private function recordLogin(Authenticatable $user): void
     {
-        $isFirstLogin = is_null($user->last_login_at);
-
         $user->forceFill(['last_login_at' => now()])->save();
-
-        $request->session()->put('is_first_login', $isFirstLogin);
     }
 
     public function destroy(Request $request)

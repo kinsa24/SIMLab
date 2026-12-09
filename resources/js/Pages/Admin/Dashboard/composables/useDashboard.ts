@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import { usePage } from "@inertiajs/vue3";
-import { useGreeting } from "@/composables/useGreeting";
+import { useSapaanWaktu } from "@/composables/useSapaanWaktu";
 
 export function useDashboard() {
     const page = usePage();
@@ -11,10 +11,11 @@ export function useDashboard() {
     );
     const displayName = computed(() => user.value?.nama_lengkap ?? "");
 
-    const { greetingText } = useGreeting();
+    const { sapaan, tanggal } = useSapaanWaktu();
 
     return {
         displayName,
-        greetingText,
+        sapaan,
+        tanggal,
     };
 }

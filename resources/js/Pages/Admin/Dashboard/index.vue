@@ -46,7 +46,7 @@ withDefaults(
     },
 );
 
-const { displayName, greetingText } = useDashboard();
+const { displayName, sapaan, tanggal } = useDashboard();
 const { welcome } = useWelcomeAnim();
 </script>
 
@@ -57,7 +57,22 @@ const { welcome } = useWelcomeAnim();
         <div class="font-sans space-y-3">
             <!-- Hero + 4 kartu (card overlap tepi bawah hero sebagai pematas) -->
             <div>
-                <PageHero variant="full" :title="greetingText + (displayName ? `, ${displayName}` : '') + '!'" :class="welcome ? 'rise' : ''" />
+                <PageHero
+                    variant="full"
+                    actions-first-on-mobile
+                    :title="sapaan + (displayName ? `, ${displayName}` : '') + '!'"
+                    subtitle="Berikut ringkasan aktivitas laboratorium hari ini."
+                    subtitle-class="mt-1"
+                    :class="welcome ? 'rise' : ''"
+                >
+                    <template #actions>
+                        <div
+                            class="inline-flex items-center whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white"
+                        >
+                            {{ tanggal }}
+                        </div>
+                    </template>
+                </PageHero>
 
                 <!-- Kartu 1-4: mobile 2 kolom, lg 4 kolom sejajar.
                      Urutan: peminjaman bulan ini, pengajuan menunggu, pinjaman aktif, pengguna. -->

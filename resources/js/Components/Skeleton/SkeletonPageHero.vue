@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import Skeleton from "./Skeleton.vue";
 
 /**
@@ -18,12 +19,15 @@ const props = withDefaults(
         withSubtitle?: boolean;
         /** Tampilkan placeholder tombol aksi di kanan judul. */
         withActions?: boolean;
+        /** Di mobile, placeholder aksi tampil di area padding atas (sama seperti PageHero). */
+        actionsFirstOnMobile?: boolean;
     }>(),
     {
         variant: "compact",
         withBreadcrumb: false,
         withSubtitle: true,
         withActions: false,
+        actionsFirstOnMobile: false,
     },
 );
 
@@ -44,6 +48,13 @@ const styles = {
 } as const;
 
 const s = styles[props.variant];
+
+/** Sama dengan PageHero: mobile menaruh aksi di area padding atas. */
+const actionsClass = computed(() =>
+    props.actionsFirstOnMobile
+        ? "absolute right-0 -top-10 flex w-auto flex-wrap items-center gap-2 sm:static sm:shrink-0"
+        : "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0",
+);
 </script>
 
 <template>
@@ -71,7 +82,7 @@ const s = styles[props.variant];
                     <Skeleton v-if="props.withSubtitle" class="max-w-full rounded opacity-20" :class="s.subtitle" />
                 </div>
 
-                <div v-if="props.withActions" class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+                <div v-if="props.withActions" :class="actionsClass">
                     <Skeleton class="h-8 w-36 rounded-lg opacity-20" />
                 </div>
             </div>

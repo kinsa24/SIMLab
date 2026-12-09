@@ -19,7 +19,6 @@ declare module "@inertiajs/core" {
             warning?: string;
             error?: string;
             import_summary?: string;
-            isFirstLogin?: boolean;
             /** Sisa detik sebelum boleh meminta kode OTP lagi. */
             otp_retry_after?: number | null;
             /** Alasan permintaan OTP ditolak. */

@@ -20,7 +20,7 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
     <div class="font-sans space-y-3" aria-hidden="true">
         <!-- Hero + 4 kartu (overlap tepi bawah hero, sama seperti halaman asli) -->
         <div>
-            <SkeletonPageHero variant="full" :with-subtitle="false" />
+            <SkeletonPageHero variant="full" with-actions actions-first-on-mobile />
 
             <div class="relative z-10 -mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <!-- Kartu 1: Peminjaman Bulan Ini (nilai + pill perbandingan) -->

@@ -54,7 +54,6 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->pull('success'),
                 'warning' => fn () => $request->session()->pull('warning'),
                 'error' => fn () => $request->session()->pull('error'),
-                'isFirstLogin' => fn () => $request->session()->pull('is_first_login'),
                 // Sisa detik + alasan saat permintaan OTP ditolak, dipakai
                 // halaman lupa password / verifikasi OTP untuk hitung mundur.
                 'otp_retry_after' => fn () => $request->session()->pull('otp_retry_after'),

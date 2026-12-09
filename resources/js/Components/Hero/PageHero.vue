@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type Component } from "vue";
 import { Link } from "@inertiajs/vue3";
+import { cn } from "@/lib/utils";
 import { icons } from "@/Components/Icons";
 import { menuGroups } from "@/config/Navigation/menuAdmin";
 import { userMenuGroups } from "@/config/Navigation/menuUser";
@@ -33,6 +34,8 @@ const props = withDefaults(
         variant?: "full" | "compact";
         /** Override kelas font ukuran judul (mis. "text-[28px] sm:text-[32px]"). */
         titleClass?: string;
+        /** Override kelas subtitle (mis. "mt-1" untuk merapatkan ke judul). */
+        subtitleClass?: string;
         /**
          * Hanya untuk variant compact: hero lebih tinggi di mobile supaya
          * konten di bawahnya bisa menimpa hero (pakai margin negatif di pemanggil)
@@ -47,6 +50,12 @@ const props = withDefaults(
          * Dipakai halaman detail agar hero-nya persis setinggi halaman daftar.
          */
         blank?: boolean;
+        /**
+         * Di layar mobile, letakkan slot `actions` di area padding atas, di atas
+         * konten (mis. kotak tanggal di atas sapaan), tanpa menambah tinggi hero.
+         * Di sm ke atas tetap konten kiri, actions kanan.
+         */
+        actionsFirstOnMobile?: boolean;
     }>(),
     // JANGAN pakai function sebagai default: Vue menganggapnya factory
     // (resolvePropValue), sehingga komponen dipanggil tanpa konteks ->
@@ -59,9 +68,11 @@ const props = withDefaults(
         breadcrumbLinks: undefined,
         variant: "compact",
         titleClass: undefined,
+        subtitleClass: undefined,
         overlap: false,
         hideTitle: false,
         blank: false,
+        actionsFirstOnMobile: false,
     },
 );
 
@@ -142,6 +153,17 @@ const COMPACT_OVERLAP_SECTION =
 
 const s = computed(() => styles[props.variant]);
 
+/**
+ * Di mobile, actions diletakkan di area padding atas (absolute) supaya tetap
+ * di atas konten tanpa menambah tinggi hero. Di sm ke atas kembali sejajar
+ * di kanan konten.
+ */
+const actionsClass = computed(() =>
+    props.actionsFirstOnMobile
+        ? "absolute right-0 -top-10 flex w-auto flex-wrap items-center gap-2 sm:static sm:shrink-0"
+        : "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0",
+);
+
 const sectionClass = computed(() =>
     props.overlap && props.variant === "compact" ? COMPACT_OVERLAP_SECTION : s.value.section,
 );
@@ -200,7 +222,7 @@ const subtitleVisibilityClass = computed(() => (props.blank ? "invisible lg:visi
                     <p
                         v-if="subtitle || $slots.subtitle"
                         class="max-w-xl text-sm text-slate-300"
-                        :class="[s.subtitle, subtitleVisibilityClass]"
+                        :class="cn(s.subtitle, subtitleClass, subtitleVisibilityClass)"
                     >
                         <slot name="subtitle">{{ subtitle }}</slot>
                     </p>
@@ -208,7 +230,7 @@ const subtitleVisibilityClass = computed(() => (props.blank ? "invisible lg:visi
                     <slot />
                 </div>
 
-                <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
+                <div v-if="$slots.actions" :class="actionsClass">
                     <slot name="actions" />
                 </div>
             </div>
