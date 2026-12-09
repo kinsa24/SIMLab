@@ -18,8 +18,10 @@ const props = withDefaults(
         caption?: string;
         tone?: "blue" | "amber" | "red" | "green" | "indigo";
         valueSize?: "adaptive" | "xl";
+        /** Batasi nilai jadi 1–2 baris (mis. nama kategori panjang). Kosong = tanpa batas. */
+        valueLines?: 1 | 2;
     }>(),
-    { caption: undefined, tone: "blue", valueSize: "adaptive" },
+    { caption: undefined, tone: "blue", valueSize: "adaptive", valueLines: undefined },
 );
 
 // Angka count-up saat kartu tampil (seperti kartu dashboard);
@@ -44,6 +46,13 @@ const valueClass = computed(() => {
     if (len <= 20) return "text-base sm:text-lg";
     return "text-sm sm:text-base";
 });
+
+/** Clamp opsional supaya nilai panjang tidak menambah tinggi kartu. */
+const clampClass = computed(() => {
+    if (props.valueLines === 1) return "line-clamp-1";
+    if (props.valueLines === 2) return "line-clamp-2";
+    return "";
+});
 </script>
 
 <template>
@@ -57,7 +66,8 @@ const valueClass = computed(() => {
 
             <p
                 class="mt-2 break-words font-bold leading-tight text-gray-900 dark:text-white"
-                :class="valueClass"
+                :class="[valueClass, clampClass]"
+                :title="valueLines ? String(value) : undefined"
             >
                 {{ displayValue }}
             </p>

@@ -11,7 +11,7 @@ import SkeletonTableCard from "@/Components/Skeleton/SkeletonTableCard.vue";
         <SkeletonPageHero variant="compact" />
 
         <SkeletonTableCard
-            min-width="0"
+            min-width="40rem"
             :columns="[
                 { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
                 {},

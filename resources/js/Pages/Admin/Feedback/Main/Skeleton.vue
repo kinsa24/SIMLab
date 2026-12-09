@@ -22,7 +22,6 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
         <Skeleton class="h-40 w-full rounded-lg" />
 
         <SkeletonTableCard
-            min-width="0"
             :columns="[
                 { width: '30px', align: 'center', bar: 'mx-auto h-3 w-5' },
                 { width: '18%' },

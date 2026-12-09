@@ -52,7 +52,7 @@ const s = styles[props.variant];
 /** Sama dengan PageHero: mobile menaruh aksi di area padding atas. */
 const actionsClass = computed(() =>
     props.actionsFirstOnMobile
-        ? "absolute right-0 -top-10 flex w-auto flex-wrap items-center gap-2 sm:static sm:shrink-0"
+        ? "absolute left-0 -top-10 flex w-auto flex-wrap items-center gap-2 sm:static sm:shrink-0"
         : "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0",
 );
 </script>

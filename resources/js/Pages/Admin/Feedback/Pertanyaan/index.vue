@@ -46,7 +46,7 @@ const {
                 breadcrumb="Feedback > Kategori > Kelola Pertanyaan"
                 :breadcrumb-links="breadcrumbLinks"
                 :title="kategori.nama"
-                subtitle="Kelola pertanyaan penilaian untuk layanan ini. Pengguna menjawab tiap pertanyaan dengan skala Sangat Puas sampai Sangat Tidak Puas."
+                subtitle="Kelola pertanyaan penilaian untuk layanan ini."
                 :icon="FaqIcon"
             >
                 <template #actions>

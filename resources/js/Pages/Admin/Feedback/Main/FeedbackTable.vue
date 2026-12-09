@@ -87,7 +87,6 @@ function bukaDetail(row: Feedback): void {
         :total-pages="totalPages"
         :per-page="perPage"
         :loading="loading"
-        min-width="0"
         empty-text="Belum ada feedback. Feedback dari mahasiswa & dosen akan muncul di sini."
         filtered-empty-text="Tidak ada feedback yang cocok."
         :is-filtered="!!search || !!filterKategori"
@@ -111,6 +110,58 @@ function bukaDetail(row: Feedback): void {
                     class="shrink-0"
                     @update:model-value="emit('update:filterKategori', $event)"
                 />
+            </div>
+        </template>
+
+        <template #mobile="{ offset }">
+            <div v-for="(row, index) in rows" :key="row.id" class="px-4 py-3.5 sm:px-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="break-words text-sm font-medium text-gray-800 dark:text-white/90">
+                            {{ row.user?.nama_lengkap ?? "-" }}
+                        </p>
+                        <p class="mt-0.5 break-words text-[11px] text-gray-500 dark:text-gray-400">
+                            {{ row.user?.identifier ?? "-" }} · {{ roleLabel(row.user?.role) }}
+                        </p>
+                    </div>
+
+                    <span
+                        v-if="rataItem(row) !== null"
+                        class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium"
+                        :class="badgeClass(rataItem(row) as number)"
+                    >
+                        {{ desimal(rataItem(row)) }}/5 · {{ labelRating(Math.round(rataItem(row) as number)) }}
+                    </span>
+                    <span v-else class="shrink-0 text-xs text-gray-400 dark:text-gray-500">-</span>
+                </div>
+
+                <div class="mt-2 flex flex-col items-start gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+                    <span
+                        class="max-w-full break-words rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                    >
+                        {{ row.kategori?.nama ?? "-" }}
+                    </span>
+                    <span>{{ formatTanggalWaktu(row.created_at) }}</span>
+                </div>
+
+                <p
+                    v-if="row.masukan"
+                    class="mt-2 line-clamp-3 whitespace-pre-line break-words text-xs text-gray-600 dark:text-gray-300"
+                >
+                    {{ row.masukan }}
+                </p>
+                <p v-else class="mt-2 text-xs italic text-gray-400 dark:text-gray-500">Tidak ada masukan.</p>
+
+                <div class="mt-3 flex items-center justify-between gap-3">
+                    <span class="text-[11px] text-gray-400 dark:text-gray-500">#{{ offset + index + 1 }}</span>
+                    <button
+                        type="button"
+                        class="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                        @click="bukaDetail(row)"
+                    >
+                        Detail
+                    </button>
+                </div>
             </div>
         </template>
 

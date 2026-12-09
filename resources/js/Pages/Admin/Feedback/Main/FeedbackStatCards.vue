@@ -41,6 +41,7 @@ const kartuTerendahMerah = computed(() => !!kategoriTerendah.value && perluPerha
         <StatCard
             label="Kategori Terendah"
             :value="namaTerendah"
+            :value-lines="2"
             :icon="AlertTriangle"
             :tone="kartuTerendahMerah ? 'red' : 'indigo'"
             :caption="captionTerendah"

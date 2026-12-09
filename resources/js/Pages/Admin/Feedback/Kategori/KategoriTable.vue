@@ -51,6 +51,28 @@ const columns = [
             <SearchBar :model-value="search" placeholder="Cari kategori..." @update:model-value="emit('update:search', $event)" />
         </template>
 
+        <template #mobile>
+            <div v-for="row in rows" :key="row.id" class="flex items-start gap-3 px-4 py-3.5 sm:px-6">
+                <div class="min-w-0 flex-1">
+                    <p class="break-words text-sm font-medium text-gray-800 dark:text-white/90">
+                        {{ row.nama }}
+                    </p>
+
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <span>{{ row.feedbacks_count ?? 0 }} feedback</span>
+                        <span class="text-gray-300 dark:text-gray-600" aria-hidden="true">·</span>
+                        <span>{{ row.pertanyaans_count ?? 0 }} pertanyaan</span>
+                    </div>
+                </div>
+
+                <ActionDropdown>
+                    <ActionDropdownItem :icon="ListChecks" label="Kelola Pertanyaan" @click="emit('pertanyaan', row)" />
+                    <ActionDropdownItem :icon="SquarePen" label="Edit" @click="emit('edit', row)" />
+                    <ActionDropdownItem :icon="Trash2" label="Hapus" variant="danger" @click="emit('delete', row)" />
+                </ActionDropdown>
+            </div>
+        </template>
+
         <template #body="{ offset }">
             <tr v-for="(row, index) in rows" :key="row.id">
                 <td class="!text-center">
