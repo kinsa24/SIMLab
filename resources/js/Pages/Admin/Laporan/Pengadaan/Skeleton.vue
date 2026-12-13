@@ -10,16 +10,18 @@ import SkeletonTableCard from "@/Components/Skeleton/SkeletonTableCard.vue";
         <SkeletonPageHero variant="compact" with-breadcrumb />
 
         <SkeletonTableCard
+            :rows="15"
             :columns="[
                 { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
-                { width: '140px' },
-                {},
-                {},
-                { width: '120px', align: 'center', bar: 'mx-auto h-3 w-10' },
-                { width: '120px', align: 'center', bar: 'mx-auto h-3 w-10' },
-                { width: '88px', align: 'center', bar: 'mx-auto h-7 w-9 rounded-md' },
+                { width: '16%' },
+                { width: '18%' },
+                { width: '18%' },
+                { width: '12%', align: 'center', bar: 'mx-auto h-3 w-8' },
+                { width: '12%', align: 'center', bar: 'mx-auto h-3 w-8' },
+                { width: '92px', align: 'center', bar: 'mx-auto h-7 w-9 rounded-md' },
             ]"
-            :filters="['w-full rounded-lg sm:flex-1', 'w-full rounded-lg sm:w-44', 'w-full rounded-lg sm:w-52']"
+            :filters="['w-full rounded-lg sm:flex-1', 'w-full rounded-lg sm:w-44 sm:shrink-0', 'w-full rounded-lg sm:w-52 sm:shrink-0']"
+            filters-class="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:gap-3"
         />
     </div>
 </template>

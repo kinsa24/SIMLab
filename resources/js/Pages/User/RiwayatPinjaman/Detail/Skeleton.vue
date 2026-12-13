@@ -14,7 +14,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
 <template>
     <div class="font-sans lg:space-y-6" aria-hidden="true">
         <div class="relative">
-            <SkeletonPageHero variant="compact" />
+            <SkeletonPageHero variant="compact" blank />
 
             <!-- Breadcrumb + tombol kembali, rata kiri di ruang kosong hero -->
             <div class="absolute inset-x-0 top-6 flex flex-col items-start gap-2 pl-4 pr-4 lg:hidden">

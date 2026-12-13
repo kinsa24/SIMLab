@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property string|null $catatan_penolakan
  * @property string|null $catatan_pembatalan
+ * @property Carbon|null $selesai_dilihat_at
  * @property int|null $admin_id
  * @property-read Collection<int, PeminjamanDetail> $details
  * @property-read Pengguna $user
@@ -47,6 +48,7 @@ class Peminjaman extends Model
         'status',
         'catatan_penolakan',
         'catatan_pembatalan',
+        'selesai_dilihat_at',
         'admin_id',
     ];
 
@@ -58,6 +60,7 @@ class Peminjaman extends Model
             'tanggal_pinjam' => 'date:Y-m-d',
             'tanggal_rencana_kembali' => 'date:Y-m-d',
             'tanggal_pengembalian' => 'datetime',
+            'selesai_dilihat_at' => 'datetime',
         ];
     }
 

@@ -35,8 +35,9 @@ export function useEditDraft(pengadaan: Pengadaan, barangs: Barang[]) {
 
     const initialItems = ref<ItemRow[]>(seedRows(pengadaan.barang_masuks));
 
-    const form = useForm<{ sumber: string; items: ItemRow[] }>({
+    const form = useForm<{ sumber: string; periode: string; items: ItemRow[] }>({
         sumber: pengadaan.sumber ?? "",
+        periode: pengadaan.periode,
         items: toFormRows(initialItems.value),
     });
 
@@ -48,6 +49,15 @@ export function useEditDraft(pengadaan: Pengadaan, barangs: Barang[]) {
             initialItems.value = seedRows(items);
             form.items = toFormRows(initialItems.value);
             form.clearErrors();
+        },
+    );
+
+    // Periode ikut disinkronkan setelah simpan karena halaman detail tidak
+    // di-remount saat Inertia mengembalikan props terbaru.
+    watch(
+        () => pengadaan.periode,
+        (periode) => {
+            form.periode = periode;
         },
     );
 
@@ -73,7 +83,11 @@ export function useEditDraft(pengadaan: Pengadaan, barangs: Barang[]) {
                     .sort((a, b) => Number(a.barang_id) - Number(b.barang_id)),
             );
 
-        return key(form.items) !== key(initialItems.value) || form.sumber.trim() !== (pengadaan.sumber ?? "").trim();
+        return (
+            key(form.items) !== key(initialItems.value) ||
+            form.sumber.trim() !== (pengadaan.sumber ?? "").trim() ||
+            form.periode.trim() !== pengadaan.periode.trim()
+        );
     });
 
     // Flag bypass guard "Keluar dari halaman?": form.put memicu router.on("before")

@@ -45,65 +45,13 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                 </ul>
             </div>
 
-            <!-- DetailPanel: hanya desktop. -->
-            <section class="hidden min-w-0 overflow-hidden rounded-lg border border-border bg-card lg:block">
-                <!-- Judul + status -->
-                <div class="flex flex-wrap items-center gap-2.5 px-5 py-4">
-                    <Skeleton class="h-4 w-40" />
-                    <Skeleton class="h-5 w-20 rounded-full" />
-                </div>
-
-                <!-- Informasi Peminjaman: 2 kolom di mobile, 4 kolom di desktop -->
-                <div class="px-5 py-4">
-                    <dl
-                        class="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl border border-gray-200 px-5 py-4 lg:grid-cols-4 dark:border-gray-800"
-                    >
-                        <div v-for="info in 4" :key="info" class="min-w-0">
-                            <Skeleton class="h-3 w-24 max-w-full" />
-                            <Skeleton class="mt-1.5 ml-5 h-3.5 w-16 max-w-full" />
-                        </div>
-                    </dl>
-                </div>
-
-                <!-- Catatan / info -->
-                <div class="space-y-3 border-t border-border px-5 py-4">
-                    <Skeleton class="h-10 w-full rounded-xl" />
-                </div>
-
-                <!-- BarangDipinjam -->
-                <div class="space-y-2 border-t border-gray-100 px-5 py-4 dark:border-gray-800">
-                    <Skeleton class="h-3 w-16" />
-                    <div
-                        v-for="barang in 3"
-                        :key="barang"
-                        class="flex min-w-0 flex-col gap-2 rounded-xl border border-gray-200 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:border-gray-800"
-                    >
-                        <div class="min-w-0 space-y-1.5">
-                            <Skeleton class="h-3 w-2/3" />
-                            <Skeleton class="h-2.5 w-1/3" />
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <Skeleton class="h-3 w-12" />
-                            <Skeleton class="h-5 w-16 rounded-full" />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PerjalananStatus -->
-                <div class="border-t border-border px-5 py-4">
-                    <ol class="flex w-full min-w-0 items-start">
-                        <li v-for="langkah in 4" :key="langkah" class="relative min-w-0 flex-1 text-center">
-                            <div class="flex justify-center">
-                                <Skeleton class="size-7 rounded-full" />
-                            </div>
-                            <Skeleton class="mx-auto mt-2.5 h-2.5 w-16 max-w-full" />
-                        </li>
-                    </ol>
-                </div>
-
-                <!-- Footer aksi -->
-                <div class="flex flex-col-reverse gap-2 border-t border-border bg-muted/40 px-5 py-4 sm:flex-row sm:justify-end">
-                    <Skeleton class="h-9 w-full rounded-md sm:w-32" />
+            <!-- DetailPanel: desktop, kondisi awal belum ada pengajuan dipilih. -->
+            <section class="hidden min-w-0 lg:block" aria-hidden="true">
+                <div
+                    class="flex flex-col items-center gap-2 rounded-lg border border-dashed border-gray-200 bg-white py-16 text-center dark:border-gray-800 dark:bg-gray-900"
+                >
+                    <Skeleton class="h-8 w-8 rounded" />
+                    <Skeleton class="h-2.5 w-48 max-w-full" />
                 </div>
             </section>
         </div>

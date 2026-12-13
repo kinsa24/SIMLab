@@ -84,6 +84,7 @@ class PengadaanItemKeteranganTest extends TestCase
             $pengadaan->tanggal->toDateString(),
             $pengadaan,
         ]), [
+            'periode' => 'TA 2026/2027',
             'sumber' => 'PNBP',
             'items' => [
                 [

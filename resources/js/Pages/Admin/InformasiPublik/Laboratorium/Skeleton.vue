@@ -13,15 +13,17 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
         <SkeletonTabs :tabs="6" />
 
         <SkeletonTableCard
+            :rows="10"
+            min-width="48rem"
             :columns="[
                 { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
                 {},
                 {},
                 { width: '80px', align: 'center', bar: 'mx-auto h-3 w-5' },
-                { width: '90px', align: 'center', bar: 'mx-auto h-10 w-16 rounded-md' },
+                { width: '120px', align: 'center', bar: 'mx-auto h-10 w-16 rounded-md' },
                 { width: '72px', align: 'center', bar: 'mx-auto h-7 w-9 rounded-md' },
             ]"
-            :filters="['w-full rounded-lg sm:w-64']"
+            :filters="['w-full rounded-lg xl:max-w-[430px]']"
         />
     </div>
 </template>

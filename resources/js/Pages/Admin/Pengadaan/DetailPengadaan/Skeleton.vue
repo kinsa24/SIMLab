@@ -48,7 +48,29 @@ import SkeletonTableCard from "@/Components/Skeleton/SkeletonTableCard.vue";
                     { width: '16%' },
                 ]"
                 :filters="['w-full rounded-lg sm:flex-1', 'ml-auto h-11 w-28 rounded-lg']"
-            />
+            >
+                <template #after-filters>
+                    <Skeleton class="h-2.5 w-40" />
+                </template>
+
+                <template #mobile>
+                    <div
+                        v-for="item in 6"
+                        :key="item"
+                        class="flex items-start gap-3 px-4 py-3.5 sm:px-6"
+                    >
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <Skeleton class="h-3.5 w-2/3" />
+                            <div class="flex flex-wrap gap-1.5">
+                                <Skeleton class="h-4 w-16 rounded" />
+                                <Skeleton class="h-4 w-14 rounded" />
+                            </div>
+                            <Skeleton class="h-2.5 w-24" />
+                        </div>
+                        <Skeleton class="h-6 w-12 shrink-0 rounded-full" />
+                    </div>
+                </template>
+            </SkeletonTableCard>
 
             <!-- Tombol Kembali -->
             <Skeleton class="h-9 w-24 rounded-lg" />

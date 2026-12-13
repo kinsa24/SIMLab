@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreStokOpnameRequest;
 use App\Http\Requests\Admin\UpdateStokOpnameRequest;
 use App\Models\Admin\Barang;
+use App\Models\Admin\Pengadaan;
 use App\Models\Admin\StokOpname;
 use App\Models\Admin\StokOpnameItem;
 use App\Models\Admin\StokOpnameKegiatan;
@@ -43,6 +44,8 @@ class StokOpnameController extends Controller
 
         DB::transaction(function () use ($validated, $validatedItems, $terpinjamMap, $finalize, &$kegiatan) {
             $kegiatan = $this->resolveKegiatan($validated);
+
+            $this->pastikanKegiatanBisaDiopname($kegiatan);
 
             // Satu identitas = satu baris per laboratorium.
             $labId = $validated['laboratorium_id'] ?? null;
@@ -145,6 +148,21 @@ class StokOpnameController extends Controller
         $periode = $periode === '' ? null : $periode;
         $tanggalOpname = Carbon::parse($validated['tanggal_opname']);
 
+        // Satu sumber + periode hanya punya satu identitas. Cari identitas
+        // terbaru lebih dulu supaya request tanpa kegiatan_id tidak bisa
+        // membuat identitas baru (dan melewati kunci laporan) hanya karena
+        // tanggal opname berbeda.
+        $kegiatan = StokOpnameKegiatan::query()
+            ->where('sumber', $sumber)
+            ->where('periode', $periode)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($kegiatan !== null) {
+            return $kegiatan;
+        }
+
         return StokOpnameKegiatan::firstOrCreate(
             [
                 'sumber' => $sumber,
@@ -156,6 +174,42 @@ class StokOpnameController extends Controller
                 'admin_id' => Auth::guard('admin')->id(),
             ],
         );
+    }
+
+    /**
+     * Opname hanya boleh dilakukan setelah pengadaan untuk periode tersebut
+     * selesai, dan tidak boleh menambah laboratorium ke kegiatan yang sudah
+     * final.
+     */
+    private function pastikanKegiatanBisaDiopname(StokOpnameKegiatan $kegiatan): void
+    {
+        if ($kegiatan->laporanTerkunci()) {
+            throw ValidationException::withMessages([
+                'kegiatan_id' => 'Kegiatan opname sudah final dan tidak bisa diopname lagi.',
+            ]);
+        }
+
+        // Identitas lama tanpa periode dilewatkan agar data historis tetap
+        // bisa ditambah laboratorium baru.
+        if (blank($kegiatan->periode)) {
+            return;
+        }
+
+        $pengadaanSelesai = Pengadaan::query()
+            ->where('status', Pengadaan::STATUS_SELESAI)
+            ->where('periode', $kegiatan->periode)
+            ->when(
+                $kegiatan->sumber === null,
+                fn ($query) => $query->whereNull('sumber'),
+                fn ($query) => $query->where('sumber', $kegiatan->sumber),
+            )
+            ->exists();
+
+        if (! $pengadaanSelesai) {
+            throw ValidationException::withMessages([
+                'sumber' => 'Opname hanya bisa dilakukan setelah pengadaan untuk periode ini selesai.',
+            ]);
+        }
     }
 
     /**

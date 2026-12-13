@@ -66,6 +66,15 @@ class StokOpnameFinalisasiTest extends TestCase
             'satuan_id' => $this->satuan->id,
             'laboratorium_id' => $lab->id,
         ]);
+
+        // Opname hanya boleh dibuat setelah pengadaan periode ini selesai.
+        Pengadaan::create([
+            'tanggal' => '2026-01-02',
+            'periode' => 'Ganjil 2026/2027',
+            'sumber' => 'PNPB',
+            'status' => Pengadaan::STATUS_SELESAI,
+            'admin_id' => $this->admin->id,
+        ]);
     }
 
     private function buatOpname(int $stokSistem, int $stokFisik): StokOpname
@@ -646,18 +655,21 @@ class StokOpnameFinalisasiTest extends TestCase
         $this->assertNull($kegiatan->finalized_at);
         $this->assertNull($kegiatan->laporan_snapshot);
 
-        // Status laporan mengikuti kegiatan: masih berjalan, belum terkunci.
+        // Laporan belum ditampilkan selama opname belum final.
         $this->get('/admin/laporan/stok-opname')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('reports.0.status', 'berjalan')
-                ->where('reports.0.finalized_at', null));
+            ->assertInertia(fn ($page) => $page->has('reports', 0));
 
         $this->get('/admin/laporan/stok-opname/detail?sumber=PNPB&periode=Ganjil%202026%2F2027')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('status', 'berjalan')
-                ->where('finalized_at', null));
+                ->where('finalized_at', null)
+                ->where('meta.total', 0)
+                ->has('rows', 0));
+
+        $this->get('/admin/laporan/stok-opname/pdf?sumber=PNPB&periode=Ganjil%202026%2F2027')
+            ->assertForbidden();
     }
 
     /**
@@ -722,6 +734,12 @@ class StokOpnameFinalisasiTest extends TestCase
                 ->where('kegiatans.0.jumlah_selesai', 2)
                 ->where('kegiatans.0.total_lab', 2));
 
+        $this->get('/admin/laporan/stok-opname')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('reports', 1)
+                ->where('reports.0.status', 'final'));
+
         $this->get('/admin/laporan/stok-opname/detail?sumber=PNPB&periode=Ganjil%202026%2F2027')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -745,6 +763,14 @@ class StokOpnameFinalisasiTest extends TestCase
     public function test_sumber_pengadaan_berbeda_membuat_identitas_berbeda(): void
     {
         $labKedua = Laboratorium::create(['nama_lab' => 'Jaringan Komputer']);
+
+        Pengadaan::create([
+            'tanggal' => '2026-01-02',
+            'periode' => 'Ganjil 2026/2027',
+            'sumber' => 'BOPTN',
+            'status' => Pengadaan::STATUS_SELESAI,
+            'admin_id' => $this->admin->id,
+        ]);
 
         $dasar = [
             'periode' => 'Ganjil 2026/2027',
@@ -1032,5 +1058,87 @@ class StokOpnameFinalisasiTest extends TestCase
         $this->assertSame('berjalan', $opname->fresh()->status);
         $this->assertSame(5, $alat->fresh()->stok);
         $this->assertSame(3, (int) $alat->fresh()->stokBekas()->sum('jumlah'));
+    }
+
+    public function test_kegiatan_final_tidak_muncul_dan_tidak_bisa_diopname_lagi(): void
+    {
+        $payload = [
+            'sumber' => 'PNPB',
+            'periode' => 'Ganjil 2026/2027',
+            'tanggal_opname' => '2026-01-05 09:30',
+            'laboratorium_id' => $this->laboratoriumId,
+            'finalize' => true,
+            'items' => [[
+                'barang_id' => $this->barang->id,
+                'stok_fisik' => 10,
+            ]],
+        ];
+
+        $this->post('/admin/stok-opname', $payload)->assertSessionHasNoErrors();
+
+        $kegiatan = StokOpnameKegiatan::firstOrFail();
+        $this->assertTrue($kegiatan->fresh()->laporanTerkunci());
+
+        // Pengadaan yang opname-nya sudah final hilang dari pilihan sumber.
+        $this->get('/admin/stok-opname/create')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->has('sumberPengadaans', 0));
+
+        // Request langsung tanpa kegiatan_id tetap ditolak.
+        $this->post('/admin/stok-opname', $payload)->assertSessionHasErrors('kegiatan_id');
+        $this->assertSame(1, StokOpname::count());
+
+        // Membuka form lewat kegiatan final juga ditolak.
+        $this->get('/admin/stok-opname/create?kegiatan='.$kegiatan->id)
+            ->assertRedirect(route('stok-opname.kegiatan', $kegiatan))
+            ->assertSessionHas('error');
+    }
+
+    public function test_pilihan_sumber_memuat_lab_yang_sudah_diopname(): void
+    {
+        $this->post('/admin/stok-opname', [
+            'sumber' => 'PNPB',
+            'periode' => 'Ganjil 2026/2027',
+            'tanggal_opname' => '2026-01-05 09:30',
+            'laboratorium_id' => $this->laboratoriumId,
+            'finalize' => false,
+            'items' => [[
+                'barang_id' => $this->barang->id,
+                'stok_fisik' => 10,
+            ]],
+        ])->assertSessionHasNoErrors();
+
+        $this->get('/admin/stok-opname/create')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('sumberPengadaans.0.lab_terpakai', [$this->laboratoriumId]));
+    }
+
+    public function test_opname_ditolak_jika_pengadaan_masih_draft(): void
+    {
+        Pengadaan::create([
+            'tanggal' => '2026-02-01',
+            'periode' => 'Genap 2026/2027',
+            'sumber' => 'PNPB',
+            'status' => Pengadaan::STATUS_DRAFT,
+            'admin_id' => $this->admin->id,
+        ]);
+
+        $this->post('/admin/stok-opname', [
+            'sumber' => 'PNPB',
+            'periode' => 'Genap 2026/2027',
+            'tanggal_opname' => '2026-02-02 09:00',
+            'laboratorium_id' => $this->laboratoriumId,
+            'finalize' => false,
+            'items' => [[
+                'barang_id' => $this->barang->id,
+                'stok_fisik' => 10,
+            ]],
+        ])->assertSessionHasErrors('sumber');
+
+        $this->assertSame(
+            0,
+            StokOpnameKegiatan::where('periode', 'Genap 2026/2027')->count(),
+        );
     }
 }

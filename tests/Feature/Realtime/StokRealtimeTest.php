@@ -10,6 +10,7 @@ use App\Models\Admin\Kategori;
 use App\Models\Admin\Laboratorium;
 use App\Models\Admin\Peminjaman;
 use App\Models\Admin\PeminjamanDetail;
+use App\Models\Admin\Pengadaan;
 use App\Models\Admin\Satuan;
 use App\Models\Admin\StokOpnameKegiatan;
 use App\Models\Mahasiswa;
@@ -260,6 +261,14 @@ class StokRealtimeTest extends TestCase
     public function test_stok_opname_finalisasi_mengirim_stok_updated_setelah_commit(): void
     {
         $barang = $this->buatBarang('Sketchbook', 10);
+
+        Pengadaan::create([
+            'tanggal' => '2026-03-01',
+            'periode' => 'Ganjil 2026/2027',
+            'sumber' => 'PNPB',
+            'status' => Pengadaan::STATUS_SELESAI,
+            'admin_id' => $this->admin->id,
+        ]);
 
         Event::fake([StokUpdated::class]);
 

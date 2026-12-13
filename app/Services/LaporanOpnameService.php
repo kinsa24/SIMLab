@@ -105,7 +105,27 @@ class LaporanOpnameService
      */
     public function detail(string $sumber, string $periode): array
     {
+        if ($periode === '') {
+            return [
+                'status' => 'belum_opname',
+                'finalized_at' => null,
+                'rows' => collect(),
+            ];
+        }
+
         if ($sumber === '') {
+            $statusGabungan = $this->statusGabungan($periode);
+
+            // Laporan gabungan baru boleh tampil setelah seluruh sumber pada
+            // periode ini selesai diopname.
+            if ($statusGabungan['status'] !== 'gabungan') {
+                return [
+                    'status' => $statusGabungan['status'],
+                    'finalized_at' => null,
+                    'rows' => collect(),
+                ];
+            }
+
             return [
                 'status' => 'gabungan',
                 'finalized_at' => null,
@@ -119,7 +139,7 @@ class LaporanOpnameService
             return [
                 'status' => 'belum_opname',
                 'finalized_at' => null,
-                'rows' => $this->rows($sumber, $periode),
+                'rows' => collect(),
             ];
         }
 
@@ -133,11 +153,54 @@ class LaporanOpnameService
             ];
         }
 
+        // Opname masih berjalan: sembunyikan data laporan sampai final.
         return [
             'status' => 'berjalan',
             'finalized_at' => null,
-            'rows' => $this->rows($sumber, $periode),
+            'rows' => collect(),
         ];
+    }
+
+    /**
+     * Status pilihan "Semua sumber". Laporan gabungan hanya tersedia bila
+     * seluruh sumber pada periode tersebut sudah final.
+     *
+     * @return array{status: 'gabungan'|'berjalan'|'belum_opname'}
+     */
+    private function statusGabungan(string $periode): array
+    {
+        $sumbers = Pengadaan::query()
+            ->where('status', Pengadaan::STATUS_SELESAI)
+            ->where('periode', $periode)
+            ->distinct()
+            ->pluck('sumber');
+
+        if ($sumbers->isEmpty()) {
+            return ['status' => 'belum_opname'];
+        }
+
+        $adaBerjalan = false;
+        $jumlahFinal = 0;
+
+        foreach ($sumbers as $sumber) {
+            $status = $this->statusGrup($sumber, $periode)['status'];
+
+            if ($status === 'final') {
+                $jumlahFinal++;
+            } elseif ($status === 'berjalan') {
+                $adaBerjalan = true;
+            }
+        }
+
+        if ($jumlahFinal === $sumbers->count()) {
+            return ['status' => 'gabungan'];
+        }
+
+        if ($adaBerjalan || $jumlahFinal > 0) {
+            return ['status' => 'berjalan'];
+        }
+
+        return ['status' => 'belum_opname'];
     }
 
     /**

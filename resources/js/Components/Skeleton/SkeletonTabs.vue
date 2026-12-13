@@ -13,7 +13,7 @@ withDefaults(defineProps<{ tabs?: number }>(), { tabs: 3 });
         class="flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-800"
         aria-hidden="true"
     >
-        <div v-for="tab in tabs" :key="tab" class="px-4 py-2.5">
+        <div v-for="tab in tabs" :key="tab" class="border-b-2 border-transparent px-4 py-2.5">
             <Skeleton class="h-2.5" :class="tab === 1 ? 'w-12' : 'w-20'" />
         </div>
     </div>

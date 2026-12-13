@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,6 +24,21 @@ class StokOpnameReportController extends Controller
         $reports = Pengadaan::query()
             ->join('barang_masuks', 'barang_masuks.pengadaan_id', '=', 'pengadaans.id')
             ->where('pengadaans.status', Pengadaan::STATUS_SELESAI)
+            // Laporan hanya ditampilkan setelah opname periode tersebut final.
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('stok_opname_kegiatans as sok')
+                    ->whereColumn('sok.periode', 'pengadaans.periode')
+                    ->where(function ($query) {
+                        $query->where(function ($query) {
+                            $query->whereNull('sok.sumber')
+                                ->whereNull('pengadaans.sumber');
+                        })->orWhereColumn('sok.sumber', 'pengadaans.sumber');
+                    })
+                    ->where('sok.status', 'selesai')
+                    ->whereNotNull('sok.finalized_at')
+                    ->whereNotNull('sok.laporan_snapshot');
+            })
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
                     $query->where('pengadaans.sumber', 'like', "%{$search}%")
@@ -106,6 +122,12 @@ class StokOpnameReportController extends Controller
         $filters = $this->resolveFilters($request);
         $detail = $this->laporan->detail($filters['sumber'], $filters['periode']);
 
+        abort_unless(
+            in_array($detail['status'], ['final', 'gabungan'], true),
+            403,
+            'Laporan stok opname belum tersedia sampai opname selesai.',
+        );
+
         return $this->pdf($filters, $detail)->download($this->filename($filters, $detail));
     }
 
@@ -114,12 +136,18 @@ class StokOpnameReportController extends Controller
         $filters = $this->resolveFilters($request);
         $detail = $this->laporan->detail($filters['sumber'], $filters['periode']);
 
+        abort_unless(
+            in_array($detail['status'], ['final', 'gabungan'], true),
+            403,
+            'Laporan stok opname belum tersedia sampai opname selesai.',
+        );
+
         return $this->pdf($filters, $detail)->stream($this->filename($filters, $detail));
     }
 
     /**
      * @param  array{sumber: string, periode: string}  $filters
-     * @param  array{status: string, finalized_at: string|null, rows: \Illuminate\Support\Collection}  $detail
+     * @param  array{status: string, finalized_at: string|null, rows: Collection}  $detail
      */
     private function pdf(array $filters, array $detail)
     {
@@ -136,9 +164,9 @@ class StokOpnameReportController extends Controller
         return match ($status) {
             'final' => 'Data final, terkunci per '
                 .($finalizedAt ? Carbon::parse($finalizedAt)->format('d/m/Y') : '-'),
-            'berjalan' => 'Berjalan — sisa dapat berubah sampai opname difinalisasi',
-            'belum_opname' => 'Belum opname — sisa dihitung dari stok saat ini',
-            default => 'Semua sumber — sisa dihitung dari stok saat ini',
+            'berjalan' => 'Laporan belum tersedia sampai opname selesai',
+            'belum_opname' => 'Laporan belum tersedia sampai opname selesai',
+            default => 'Semua sumber — data final per periode',
         };
     }
 
@@ -188,7 +216,7 @@ class StokOpnameReportController extends Controller
 
     /**
      * @param  array{sumber: string, periode: string}  $filters
-     * @param  array{status: string, finalized_at: string|null, rows: \Illuminate\Support\Collection}  $detail
+     * @param  array{status: string, finalized_at: string|null, rows: Collection}  $detail
      */
     private function filename(array $filters, array $detail): string
     {

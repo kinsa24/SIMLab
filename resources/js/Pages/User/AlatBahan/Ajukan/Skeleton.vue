@@ -16,11 +16,10 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
             <div class="min-w-0 space-y-3">
                 <div class="rounded-xl border border-border bg-card">
                     <div class="flex items-center justify-between border-b border-border px-4 py-3">
-                        <Skeleton class="h-3.5 w-40" />
-                        <Skeleton class="h-3 w-16" />
+                        <Skeleton class="h-3.5 w-24" />
                     </div>
 
-                    <div class="space-y-2.5 p-4">
+                    <div class="space-y-2.5 p-3 sm:p-4">
                         <div
                             v-for="item in 4"
                             :key="item"
@@ -36,11 +35,11 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                     </div>
                 </div>
 
-                <Skeleton class="h-10 w-40 rounded-lg" />
+                <Skeleton class="h-9 w-24 rounded-lg" />
             </div>
 
             <!-- Kanan: panel form -->
-            <div class="space-y-4 rounded-xl border border-border bg-card p-5">
+            <div class="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
                 <Skeleton class="h-11 w-full rounded-lg" />
                 <Skeleton class="h-20 w-full rounded-lg" />
                 <Skeleton class="h-11 w-full rounded-lg" />

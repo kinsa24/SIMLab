@@ -234,7 +234,10 @@ class PengadaanController extends Controller
 
         $this->gantiItems($pengadaan, $validated['items']);
 
-        $pengadaan->update(['sumber' => $validated['sumber']]);
+        $pengadaan->update([
+            'sumber' => $validated['sumber'],
+            'periode' => $validated['periode'],
+        ]);
 
         return redirect()->route(staf_nama('pengadaan.index'))->with('success', 'Draft pengadaan disimpan.');
     }
@@ -268,6 +271,7 @@ class PengadaanController extends Controller
 
             $pengadaan->update([
                 'sumber' => $validated['sumber'],
+                'periode' => $validated['periode'],
                 'status' => 'selesai',
                 'penandatangan_bast' => Penandatangan::snapshotBast(),
             ]);

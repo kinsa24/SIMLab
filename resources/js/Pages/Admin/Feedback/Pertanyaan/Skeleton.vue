@@ -8,7 +8,7 @@ import SkeletonTableCard from "@/Components/Skeleton/SkeletonTableCard.vue";
 
 <template>
     <div class="font-sans space-y-6" aria-hidden="true">
-        <SkeletonPageHero variant="compact" />
+        <SkeletonPageHero variant="compact" with-breadcrumb with-actions />
 
         <SkeletonTableCard
             min-width="40rem"
@@ -18,7 +18,7 @@ import SkeletonTableCard from "@/Components/Skeleton/SkeletonTableCard.vue";
                 { width: '140px', align: 'center', bar: 'mx-auto h-3 w-10' },
                 { width: '72px', align: 'center', bar: 'mx-auto h-5 w-8 rounded-md' },
             ]"
-            :filters="['w-full rounded-lg sm:max-w-sm']"
+            :filters="['w-full rounded-lg xl:max-w-[430px]']"
         />
     </div>
 </template>

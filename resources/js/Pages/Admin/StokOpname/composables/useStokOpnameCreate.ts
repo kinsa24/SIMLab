@@ -30,6 +30,8 @@ export interface SumberPengadaanOption {
     periode: string;
     nama: string;
     kegiatan_id: number | null;
+    /** Laboratorium yang sudah punya opname pada identitas ini. */
+    lab_terpakai: number[];
 }
 
 export interface KegiatanInfo {

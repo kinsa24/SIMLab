@@ -39,19 +39,26 @@ const subtitle = computed(
 );
 
 const statusBadge = computed(() => laporanStatusInfo(props.status));
+const laporanTersedia = computed(() => props.status === "final" || props.status === "gabungan");
 
 const statusNote = computed(() => {
     switch (props.status) {
         case "final":
             return `Data final. Sisa terkunci sejak ${formatTanggalWaktu(props.finalized_at)} dan tidak berubah mengikuti pergerakan stok terbaru.`;
         case "berjalan":
-            return "Opname masih berjalan. Sisa dihitung dari stok saat ini dan dapat berubah sampai seluruh laboratorium difinalisasi.";
+            return "Laporan belum tersedia. Selesaikan opname seluruh laboratorium terlebih dahulu.";
         case "belum_opname":
-            return "Periode ini belum diopname. Sisa dihitung dari stok saat ini dan belum dikunci.";
+            return "Laporan belum tersedia karena periode ini belum diopname.";
         default:
-            return "Menampilkan seluruh sumber. Pilih satu sumber untuk melihat status kunci laporan.";
+            return "Menampilkan seluruh sumber yang sudah final pada periode ini.";
     }
 });
+
+const emptyText = computed(() =>
+    laporanTersedia.value
+        ? "Tidak ada barang pada sumber dan periode ini."
+        : "Laporan akan muncul setelah opname seluruh laboratorium selesai.",
+);
 </script>
 
 <template>
@@ -73,7 +80,7 @@ const statusNote = computed(() => {
                         {{ statusBadge.label }}
                     </span>
 
-                    <HeroButton :as="'a'" :href="pdfUrl" class="shrink-0">
+                    <HeroButton v-if="laporanTersedia" :as="'a'" :href="pdfUrl" class="shrink-0">
                         <FileText class="h-4 w-4" />
                         Cetak PDF
                     </HeroButton>
@@ -94,7 +101,7 @@ const statusNote = computed(() => {
                 :current-page="currentPage"
                 :total-pages="totalPages"
                 :per-page="perPage"
-                empty-text="Tidak ada barang pada sumber dan periode ini."
+                :empty-text="emptyText"
                 @update:current-page="goToPage"
             >
                 <template #body="{ offset }">
@@ -123,7 +130,7 @@ const statusNote = computed(() => {
                     <p class="text-xs text-gray-500 dark:text-gray-400">
                         {{ statusNote }}
                     </p>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <p v-if="laporanTersedia" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Sisa adalah sisa stok dari pengadaan pada sumber dan periode ini,
                         sehingga tidak melebihi Volume.
                     </p>

@@ -14,6 +14,7 @@ use App\Models\Admin\StokBekas;
 use App\Models\Admin\StokOpname;
 use App\Models\Admin\StokOpnameItem;
 use App\Models\Admin\StokOpnameKegiatan;
+use App\Services\LaporanOpnameService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -72,19 +73,17 @@ class LaporanPageTest extends TestCase
     {
         $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5, '2026-10-01', Pengadaan::STATUS_SELESAI, false);
 
-        // Tidak ada cutoff global: grup pengadaan tetap tampil walau belum
-        // pernah diopname, dengan status "belum_opname".
+        // Belum opname: laporan belum ditampilkan dan baris masih kosong.
         $this->get('/admin/laporan/stok-opname')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Laporan/StokOpname/index')
-                ->has('reports', 1)
-                ->where('reports.0.status', 'belum_opname'));
+                ->has('reports', 0));
 
         $this->get('/admin/laporan/stok-opname/detail')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('meta.total', 1)
+                ->where('meta.total', 0)
                 ->where('filters.periode', 'Ganjil 2026/2027')
                 ->where('status', 'belum_opname'));
     }
@@ -95,9 +94,7 @@ class LaporanPageTest extends TestCase
 
         $this->get('/admin/laporan/stok-opname')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->has('reports', 1)
-                ->where('reports.0.status', 'belum_opname'));
+            ->assertInertia(fn ($page) => $page->has('reports', 0));
 
         // Satu-satunya laboratorium sasaran difinalisasi lewat controller.
         $this->post('/admin/stok-opname', [
@@ -138,27 +135,26 @@ class LaporanPageTest extends TestCase
                 ->where('rows.0.sisa', 5));
     }
 
-    public function test_tidak_ada_cutoff_global_antar_periode(): void
+    public function test_laporan_hanya_menampilkan_periode_yang_sudah_final(): void
     {
-        $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5, '2026-10-01', Pengadaan::STATUS_SELESAI, false);
-        $this->buatOpnameFinal('2026-10-31');
+        $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5);
         $this->buatPengadaan('PNBP', 'Genap 2026/2027', 7, '2026-11-15', Pengadaan::STATUS_SELESAI, false);
 
-        // Opname final pada satu periode tidak lagi menyembunyikan grup lain.
+        // Hanya periode dengan opname final yang muncul di daftar laporan.
         $this->get('/admin/laporan/stok-opname')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->has('reports', 2)
-                ->where('reports.0.periode', 'Genap 2026/2027')
-                ->where('reports.0.status', 'belum_opname')
-                ->where('reports.1.periode', 'Ganjil 2026/2027')
-                ->where('reports.1.status', 'belum_opname'));
+                ->has('reports', 1)
+                ->where('reports.0.periode', 'Ganjil 2026/2027')
+                ->where('reports.0.status', 'final'));
 
+        // Periode yang belum opname tidak menampilkan baris laporan.
         $this->get('/admin/laporan/stok-opname/detail?periode=Genap%202026%2F2027')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('meta.total', 1)
-                ->where('rows.0.volume', 7));
+                ->where('status', 'belum_opname')
+                ->where('meta.total', 0)
+                ->has('rows', 0));
     }
 
     public function test_index_menampilkan_daftar_laporan_per_sumber_dan_periode(): void
@@ -372,30 +368,30 @@ class LaporanPageTest extends TestCase
                 ->where('rows.0.sisa', 20));
     }
 
-    public function test_sisa_laporan_hanya_menghitung_stok_sistem(): void
+    public function test_sisa_laporan_hanya_menghitung_stok_sistem_dan_terkunci(): void
     {
         $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5, '2026-10-01', Pengadaan::STATUS_SELESAI, false);
-        $this->buatOpnameFinal('2026-12-31');
 
         // Pinjam 2 dari 5 lalu kembali baik: 3 di stok sistem, 2 sisa pakai.
         $this->barang->update(['stok' => 3]);
-        $bekas = StokBekas::create([
+        StokBekas::create([
             'barang_id' => $this->barang->id,
             'laboratorium_id' => $this->barang->laboratorium_id,
             'jumlah' => 2,
         ]);
+        $this->snapshotKegiatan('PNBP', 'Ganjil 2026/2027');
 
         $this->get('/admin/laporan/stok-opname/detail')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->where('rows.0.sisa', 3));
 
-        // Semua unit dipinjam: sisa laporan habis walau sisa pakai ada.
+        // Laporan final memakai snapshot; perubahan stok setelah kunci tidak
+        // mengubah sisa.
         $this->barang->update(['stok' => 0]);
-        $bekas->update(['jumlah' => 5]);
 
         $this->get('/admin/laporan/stok-opname/detail')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('rows.0.sisa', 0));
+            ->assertInertia(fn ($page) => $page->where('rows.0.sisa', 3));
     }
 
     public function test_sisa_mengikuti_pengadaan_masing_masing(): void
@@ -411,7 +407,7 @@ class LaporanPageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('rows.0.volume', 20)
-                ->where('rows.0.sisa', 2));
+                ->where('rows.0.sisa', 20));
 
         $this->get('/admin/laporan/stok-opname/detail?periode=Ganjil%202026%2F2027')
             ->assertOk()
@@ -459,41 +455,24 @@ class LaporanPageTest extends TestCase
         $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5, '2026-10-01', Pengadaan::STATUS_SELESAI, false);
         $this->buatOpnameFinalDenganKeterangan('Catatan periode lain', '2026-12-31', 'PNBP', 'Genap 2026/2027');
 
+        // Periode Ganjil belum punya opname final, jadi laporan masih kosong.
         $this->get('/admin/laporan/stok-opname/detail?periode=Ganjil%202026%2F2027')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('rows.0.keterangan', ''));
+                ->where('status', 'belum_opname')
+                ->where('meta.total', 0));
     }
 
     public function test_keterangan_laporan_hanya_memakai_catatan_barang_baru(): void
     {
         $this->buatPengadaan('PNBP', 'Ganjil 2026/2027', 5, '2026-10-01', Pengadaan::STATUS_SELESAI, false);
-
-        $kegiatan = StokOpnameKegiatan::create([
-            'nama' => StokOpnameKegiatan::namaUntuk('PNBP', 'Ganjil 2026/2027'),
-            'sumber' => 'PNBP',
-            'periode' => 'Ganjil 2026/2027',
-            'tanggal' => '2026-12-31',
-            'admin_id' => $this->admin->id,
-        ]);
-
-        $opname = StokOpname::create([
-            'kegiatan_id' => $kegiatan->id,
-            'tanggal_opname' => '2026-12-31',
-            'status' => 'selesai',
-            'laboratorium_id' => $this->barang->laboratorium_id,
-            'admin_id' => $this->admin->id,
-        ]);
-
-        StokOpnameItem::create([
-            'stok_opname_id' => $opname->id,
-            'barang_id' => $this->barang->id,
-            'stok_sistem' => $this->barang->stok,
-            'terpinjam' => 0,
-            'stok_fisik' => $this->barang->stok,
-            'keterangan' => 'Catatan barang baru',
-            'keterangan_bekas' => 'Catatan barang sisa',
-        ]);
+        $this->buatOpnameFinalDenganKeterangan(
+            'Catatan barang baru',
+            '2026-12-31',
+            'PNBP',
+            'Ganjil 2026/2027',
+            'Catatan barang sisa',
+        );
 
         $this->get('/admin/laporan/stok-opname/detail')
             ->assertOk()
@@ -555,10 +534,6 @@ class LaporanPageTest extends TestCase
         string $status = Pengadaan::STATUS_SELESAI,
         bool $denganOpname = true,
     ): Pengadaan {
-        if ($denganOpname) {
-            $this->pastikanOpnameFinal();
-        }
-
         $pengadaan = Pengadaan::create([
             'tanggal' => $tanggal,
             'periode' => $periode,
@@ -573,30 +548,50 @@ class LaporanPageTest extends TestCase
             'jumlah' => $jumlah,
         ]);
 
+        if ($denganOpname && $status === Pengadaan::STATUS_SELESAI) {
+            $this->snapshotKegiatan($sumber, $periode);
+        }
+
         return $pengadaan;
     }
 
     /**
-     * Opname final terakhir menjadi batas laporan opname. Dibuat sekali per
-     * tes, dengan tanggal setelah pengadaan contoh agar grup ikut tampil.
+     * Tandai kegiatan opname final dan bekukan snapshot laporan untuk
+     * kombinasi sumber + periode.
      */
-    private function pastikanOpnameFinal(): void
-    {
-        if (StokOpname::query()->where('status', 'selesai')->exists()) {
-            return;
+    private function snapshotKegiatan(
+        string $sumber,
+        string $periode,
+        string $tanggal = '2026-12-31',
+    ): StokOpnameKegiatan {
+        $kegiatan = StokOpnameKegiatan::query()
+            ->where('sumber', $sumber)
+            ->where('periode', $periode)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($kegiatan === null) {
+            $kegiatan = StokOpnameKegiatan::create([
+                'nama' => StokOpnameKegiatan::namaUntuk($sumber, $periode),
+                'sumber' => $sumber,
+                'periode' => $periode,
+                'tanggal' => $tanggal,
+                'status' => 'selesai',
+                'finalized_at' => $tanggal.' 10:00:00',
+                'admin_id' => $this->admin->id,
+            ]);
         }
 
-        $this->buatOpnameFinal();
-    }
+        $rows = app(LaporanOpnameService::class)->rows($sumber, $periode);
 
-    private function buatOpnameFinal(string $tanggal = '2026-12-31'): StokOpname
-    {
-        return StokOpname::create([
-            'tanggal_opname' => $tanggal,
+        $kegiatan->forceFill([
             'status' => 'selesai',
-            'laboratorium_id' => $this->barang->laboratorium_id,
-            'admin_id' => $this->admin->id,
-        ]);
+            'finalized_at' => $tanggal.' 10:00:00',
+            'laporan_snapshot' => $rows->values()->all(),
+        ])->save();
+
+        return $kegiatan;
     }
 
     /**
@@ -607,17 +602,27 @@ class LaporanPageTest extends TestCase
         string $tanggal = '2026-12-31',
         ?string $sumber = 'PNBP',
         ?string $periode = 'Ganjil 2026/2027',
+        ?string $keteranganBekas = null,
     ): StokOpname {
         $kegiatan = null;
 
         if ($sumber !== null && $periode !== null) {
-            $kegiatan = StokOpnameKegiatan::create([
-                'nama' => StokOpnameKegiatan::namaUntuk($sumber, $periode),
-                'sumber' => $sumber,
-                'periode' => $periode,
-                'tanggal' => $tanggal,
-                'admin_id' => $this->admin->id,
-            ]);
+            $kegiatan = StokOpnameKegiatan::query()
+                ->where('sumber', $sumber)
+                ->where('periode', $periode)
+                ->orderByDesc('tanggal')
+                ->orderByDesc('id')
+                ->first();
+
+            if ($kegiatan === null) {
+                $kegiatan = StokOpnameKegiatan::create([
+                    'nama' => StokOpnameKegiatan::namaUntuk($sumber, $periode),
+                    'sumber' => $sumber,
+                    'periode' => $periode,
+                    'tanggal' => $tanggal,
+                    'admin_id' => $this->admin->id,
+                ]);
+            }
         }
 
         $opname = StokOpname::create([
@@ -635,7 +640,17 @@ class LaporanPageTest extends TestCase
             'terpinjam' => 0,
             'stok_fisik' => $this->barang->stok,
             'keterangan' => $keterangan,
+            'keterangan_bekas' => $keteranganBekas,
         ]);
+
+        if ($kegiatan !== null && $sumber !== null && $periode !== null) {
+            $rows = app(LaporanOpnameService::class)->rows($sumber, $periode);
+            $kegiatan->forceFill([
+                'status' => 'selesai',
+                'finalized_at' => $tanggal.' 10:00:00',
+                'laporan_snapshot' => $rows->values()->all(),
+            ])->save();
+        }
 
         return $opname;
     }
@@ -662,8 +677,6 @@ class LaporanPageTest extends TestCase
         array $items,
         string $tanggal = '2026-10-01',
     ): Pengadaan {
-        $this->pastikanOpnameFinal();
-
         $pengadaan = Pengadaan::create([
             'tanggal' => $tanggal,
             'periode' => $periode,
@@ -679,6 +692,8 @@ class LaporanPageTest extends TestCase
                 'jumlah' => $item['jumlah'],
             ]);
         }
+
+        $this->snapshotKegiatan($sumber, $periode);
 
         return $pengadaan;
     }

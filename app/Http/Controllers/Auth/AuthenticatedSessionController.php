@@ -24,6 +24,9 @@ class AuthenticatedSessionController extends Controller
         // 2. Regenerate session untuk keamanan
         $request->session()->regenerate();
 
+        // Sesi baru: kartu "selesai" yang sudah pernah dilihat tidak tampil lagi.
+        $request->session()->forget('dashboard_selesai_id');
+
         // 3. Tentukan user mana yang berhasil login untuk dicatat
         $user = Auth::guard('admin')->check()
             ? Auth::guard('admin')->user()

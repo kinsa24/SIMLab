@@ -29,36 +29,36 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                 <div class="overflow-x-auto">
                     <table class="w-full table-fixed text-left" style="min-width: 52rem">
                         <thead>
-                            <tr class="text-sm font-semibold text-gray-600 dark:text-gray-300">
+                            <tr class="text-[13px] font-semibold tracking-tight text-slate-800 dark:text-gray-200">
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 text-center dark:border-gray-600"
                                     style="width: 64px"
                                 >
-                                    <Skeleton class="mx-auto h-2.5 w-6" />
+                                    <Skeleton class="mx-auto h-3 w-6" />
                                 </th>
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 dark:border-gray-600"
                                     style="width: 22%"
                                 >
-                                    <Skeleton class="h-2.5 w-16" />
+                                    <Skeleton class="h-3 w-16" />
                                 </th>
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 dark:border-gray-600"
                                     style="width: 20%"
                                 >
-                                    <Skeleton class="h-2.5 w-16" />
+                                    <Skeleton class="h-3 w-16" />
                                 </th>
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 dark:border-gray-600"
                                     style="width: 20%"
                                 >
-                                    <Skeleton class="h-2.5 w-14" />
+                                    <Skeleton class="h-3 w-14" />
                                 </th>
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 dark:border-gray-600"
                                     style="width: 14%"
                                 >
-                                    <Skeleton class="h-2.5 w-14" />
+                                    <Skeleton class="h-3 w-14" />
                                 </th>
                                 <th
                                     class="border-b border-gray-300 px-4 py-3 text-center dark:border-gray-600"
@@ -71,9 +71,9 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
 
                         <!-- Padding & zebra mengikuti tbody DataTable -->
                         <tbody
-                            class="[&_td]:border-b [&_td]:border-gray-300 [&_tr:last-child_td]:border-b-0 [&_td]:dark:border-gray-600 [&_td]:px-4 [&_td]:py-2 [&_td]:text-xs [&_td]:text-gray-600 [&_td]:dark:text-gray-400 [&_tr:nth-child(odd)]:bg-gray-100/20 dark:[&_tr:nth-child(odd)]:bg-white/[0.025]"
+                            class="[&_td]:border-b [&_td]:border-gray-300 [&_tr:last-child_td]:border-b-0 [&_td]:dark:border-gray-600 [&_td]:px-4 [&_td]:py-3 [&_td]:text-[13px] [&_td]:text-gray-700 [&_td]:dark:text-gray-300 [&_tr:nth-child(odd)]:bg-gray-100/20 dark:[&_tr:nth-child(odd)]:bg-white/[0.025]"
                         >
-                            <tr v-for="baris in 5" :key="baris">
+                            <tr v-for="baris in 10" :key="baris">
                                 <td class="!text-center">
                                     <Skeleton class="mx-auto h-3 w-5" />
                                 </td>

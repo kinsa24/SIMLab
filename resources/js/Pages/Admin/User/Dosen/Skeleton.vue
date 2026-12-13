@@ -8,11 +8,12 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
 
 <template>
     <div class="font-sans space-y-6" aria-hidden="true">
-        <SkeletonPageHero variant="compact" with-actions />
+        <SkeletonPageHero variant="compact" :with-subtitle="false" with-actions />
 
         <SkeletonTabs :tabs="3" />
 
         <SkeletonTableCard
+            :rows="10"
             :columns="[
                 { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
                 {},
@@ -20,7 +21,7 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
                 {},
                 { width: '72px', align: 'center', bar: 'mx-auto h-7 w-9 rounded-md' },
             ]"
-            :filters="['w-full rounded-lg sm:w-64']"
+            :filters="['w-full rounded-lg xl:max-w-[430px]']"
         />
     </div>
 </template>

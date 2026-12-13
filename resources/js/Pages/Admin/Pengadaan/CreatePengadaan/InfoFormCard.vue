@@ -144,10 +144,9 @@ const statusInfo = computed(() =>
 
             <!-- Periode -->
             <div>
-                <InputLabel for="periode" value="Periode" :required="isCreate" :icon="CalendarRange" />
+                <InputLabel for="periode" value="Periode" required :icon="CalendarRange" />
 
-                <PeriodeSelect v-if="isCreate" id="periode" :model-value="periode" @update:model-value="emit('update:periode', $event)" />
-                <TextInput v-else id="periode" :model-value="periode" disabled :class="inputClass" />
+                <PeriodeSelect id="periode" :model-value="periode" @update:model-value="emit('update:periode', $event)" />
 
                 <InputError :message="errors.periode" />
             </div>

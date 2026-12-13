@@ -11,6 +11,7 @@ use App\Models\Admin\StokOpnameItem;
 use App\Models\Admin\StokOpnameKegiatan;
 use App\Services\StokBekasService;
 use App\Services\StokOpnameSupport;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,12 +66,19 @@ class PageController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
         $kegiatan = null;
 
         if ($request->filled('kegiatan')) {
             $kegiatan = StokOpnameKegiatan::find($request->integer('kegiatan'));
+        }
+
+        // Kegiatan yang laporannya sudah dikunci tidak boleh ditambah opname.
+        if ($kegiatan?->laporanTerkunci()) {
+            return redirect()
+                ->route(staf_nama('stok-opname.kegiatan'), $kegiatan)
+                ->with('error', 'Kegiatan opname sudah final dan tidak bisa diopname lagi.');
         }
 
         // Laboratorium yang sudah punya opname di identitas ini tidak ditawarkan
@@ -155,15 +163,23 @@ class PageController extends Controller
      * identitas langsung menempel ke identitas itu — berapa pun tanggal/jam yang
      * dipilih tiap laboratorium, semua tetap satu identitas.
      *
-     * @return array<int, array{sumber: string|null, periode: string, nama: string, kegiatan_id: int|null}>
+     * Kegiatan yang laporannya sudah final tidak ditawarkan lagi karena
+     * pengadaan tersebut sudah selesai diopname. `lab_terpakai` dipakai form
+     * Create untuk menyembunyikan laboratorium yang sudah diopname pada
+     * identitas tersebut.
+     *
+     * @return array<int, array{sumber: string|null, periode: string, nama: string, kegiatan_id: int|null, lab_terpakai: array<int, int>}>
      */
     private function sumberPengadaans(): array
     {
         $kegiatanTerakhir = StokOpnameKegiatan::query()
+            ->with(['opnames' => fn ($query) => $query
+                ->select('id', 'kegiatan_id', 'laboratorium_id')
+                ->whereNotNull('laboratorium_id')])
             ->whereNotNull('sumber')
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->get(['id', 'sumber', 'periode', 'tanggal'])
+            ->get()
             ->unique(fn (StokOpnameKegiatan $k) => $k->sumber.'|'.$k->periode)
             ->keyBy(fn (StokOpnameKegiatan $k) => $k->sumber.'|'.$k->periode);
 
@@ -178,13 +194,27 @@ class PageController extends Controller
             ->map(function (Pengadaan $p) use ($kegiatanTerakhir) {
                 $kegiatan = $kegiatanTerakhir->get($p->sumber.'|'.$p->periode);
 
+                // Sudah final: pengadaan ini tidak boleh diopname lagi.
+                if ($kegiatan?->laporanTerkunci()) {
+                    return null;
+                }
+
                 return [
                     'sumber' => $p->sumber,
                     'periode' => $p->periode,
                     'nama' => StokOpnameKegiatan::namaUntuk($p->sumber, $p->periode),
                     'kegiatan_id' => $kegiatan?->id,
+                    'lab_terpakai' => $kegiatan
+                        ? $kegiatan->opnames
+                            ->pluck('laboratorium_id')
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all()
+                        : [],
                 ];
             })
+            ->filter()
             ->values()
             ->all();
     }

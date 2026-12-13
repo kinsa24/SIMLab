@@ -33,6 +33,7 @@ const barWidth = (index: number): string => {
         <td
             v-for="(col, index) in props.columns"
             :key="index"
+            class="!py-3"
             :style="colWidth(col) ? { width: colWidth(col) } : undefined"
         >
             <Skeleton class="h-3" :class="barWidth(index)" />

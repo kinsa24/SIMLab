@@ -70,7 +70,7 @@ const {
             <InfoFormCard
                 :mode="isSelesai ? 'view' : 'draft'"
                 :tanggal="formatTanggalWaktu(pengadaan.tanggal)"
-                :periode="pengadaan.periode"
+                v-model:periode="form.periode"
                 :status="pengadaan.status"
                 v-model:sumber="form.sumber"
                 :total-barang="totalBarang"

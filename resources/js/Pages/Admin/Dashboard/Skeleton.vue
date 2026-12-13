@@ -20,7 +20,11 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
     <div class="font-sans space-y-3" aria-hidden="true">
         <!-- Hero + 4 kartu (overlap tepi bawah hero, sama seperti halaman asli) -->
         <div>
-            <SkeletonPageHero variant="full" with-actions actions-first-on-mobile />
+            <SkeletonPageHero variant="full" with-actions actions-first-on-mobile subtitle-class="mt-1">
+                <template #actions>
+                    <Skeleton class="h-7 w-24 rounded-lg opacity-20" />
+                </template>
+            </SkeletonPageHero>
 
             <div class="relative z-10 -mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <!-- Kartu 1: Peminjaman Bulan Ini (nilai + pill perbandingan) -->
@@ -32,7 +36,7 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
                         <Skeleton class="h-9 w-9 shrink-0 rounded-lg" />
                     </div>
 
-                    <Skeleton class="mt-2 h-6 w-14" />
+                    <Skeleton class="mt-0.5 h-6 w-14" />
 
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <Skeleton class="h-5 w-14 rounded-full" />
@@ -49,9 +53,9 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
                         <Skeleton class="h-9 w-9 shrink-0 rounded-lg" />
                     </div>
 
-                    <Skeleton class="mt-2 h-6 w-14" />
+                    <Skeleton class="mt-0.5 h-6 w-14" />
 
-                    <Skeleton class="mt-2 h-2.5 w-32" />
+                    <Skeleton class="mt-1 h-2.5 w-32" />
                 </div>
 
                 <!-- Kartu 3: Pinjaman aktif (nilai + keterangan) -->
@@ -63,9 +67,9 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
                         <Skeleton class="h-9 w-9 shrink-0 rounded-lg" />
                     </div>
 
-                    <Skeleton class="mt-2 h-6 w-14" />
+                    <Skeleton class="mt-0.5 h-6 w-14" />
 
-                    <Skeleton class="mt-2 h-2.5 w-28" />
+                    <Skeleton class="mt-1 h-2.5 w-28" />
                 </div>
 
                 <!-- Kartu 4: Total Users (nilai + keterangan) -->
@@ -77,9 +81,9 @@ import RecentLoanTableSkeleton from "./RecentLoanTableSkeleton.vue";
                         <Skeleton class="h-9 w-9 shrink-0 rounded-lg" />
                     </div>
 
-                    <Skeleton class="mt-2 h-6 w-16" />
+                    <Skeleton class="mt-0.5 h-6 w-16" />
 
-                    <Skeleton class="mt-2 h-2.5 w-40" />
+                    <Skeleton class="mt-1 h-2.5 w-40" />
                 </div>
             </div>
         </div>

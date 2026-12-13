@@ -17,7 +17,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
         <div class="space-y-1.5">
             <!-- Filter: SearchBar + FilterPanel -->
             <div class="flex flex-wrap items-center gap-3">
-                <Skeleton class="h-11 w-full rounded-lg sm:w-64" />
+                <Skeleton class="h-11 w-full rounded-lg sm:flex-1" />
                 <Skeleton class="ml-auto h-11 w-28 rounded-lg" />
             </div>
 
@@ -47,7 +47,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
             </div>
 
             <!-- Pagination -->
-            <div class="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+            <div class="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:!justify-center sm:!gap-0">
                 <Skeleton class="h-3 w-36" />
                 <div class="flex items-center gap-0">
                     <Skeleton class="h-9 w-16 rounded-l-lg" />

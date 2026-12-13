@@ -179,12 +179,20 @@
             font-weight: bold;
             text-align: center;
         }
-        table.data th.no, table.data td.no { width: 5%; text-align: center; }
+        /* Header No dan Volume tidak boleh pecah ke baris baru. */
+        table.data th.no,
+        table.data th.vol {
+            white-space: nowrap;
+        }
+        /* Total lebar kolom = 100%.
+           No dilebarkan (7%) agar nomor ratusan tidak turun baris,
+           Volume dilebarkan (12%) agar header "Volume" muat satu baris. */
+        table.data th.no, table.data td.no { width: 7%; text-align: center; }
         table.data th.nama, table.data td.nama { width: 19%; }
-        table.data th.spesifikasi, table.data td.spesifikasi { width: 40%; }
-        table.data th.vol, table.data td.vol { width: 8%; text-align: center; }
+        table.data th.spesifikasi, table.data td.spesifikasi { width: 32%; }
+        table.data th.vol, table.data td.vol { width: 12%; text-align: center; }
         table.data th.sat, table.data td.sat { width: 10%; text-align: center; }
-        table.data th.ket, table.data td.ket { width: 18%; }
+        table.data th.ket, table.data td.ket { width: 20%; }
     </style>
 </head>
 <body>

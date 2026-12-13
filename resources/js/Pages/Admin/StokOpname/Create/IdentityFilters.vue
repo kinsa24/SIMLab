@@ -14,6 +14,8 @@ defineProps<{
     sumberIndex: number | "";
     sumberLabel: string;
     kegiatanLocked: boolean;
+    /** Tab barang sisa: sumber hanya ditampilkan, tidak bisa diubah di sini. */
+    sumberReadonly?: boolean;
     labOptions: Option[];
     tanggalOpname: string;
     tanggalError?: string;
@@ -27,14 +29,16 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <!-- Sumber pengadaan (terkunci saat opname dibuat dari identitas kegiatan) -->
+    <!-- Sumber pengadaan (terkunci saat dari identitas kegiatan atau tab barang sisa) -->
     <div class="w-full sm:w-56">
         <div
-            v-if="kegiatanLocked"
+            v-if="kegiatanLocked || sumberReadonly"
             class="flex h-11 w-full items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-300"
             :title="sumberLabel"
         >
-            <span class="truncate">{{ sumberLabel }}</span>
+            <span class="truncate">
+                {{ sumberLabel === "-" ? "Pilih sumber di tab Barang Baru" : sumberLabel }}
+            </span>
         </div>
 
         <FilterDropdown
@@ -60,6 +64,10 @@ const emit = defineEmits<{
             no-min-width
             @update:model-value="emit('update:laboratorium', $event)"
         />
+
+        <p v-if="labOptions.length === 0" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
+            Semua laboratorium sudah diopname pada periode ini.
+        </p>
 
         <InputError :message="form.errors.laboratorium_id" />
     </div>

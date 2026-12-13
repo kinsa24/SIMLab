@@ -4,7 +4,6 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Peminjaman;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,8 +19,9 @@ class DashboardController extends Controller
 
     /**
      * Kartu progress dashboard user: peminjaman terbaru milik user.
-     * Status "selesai" hanya tampil maksimal 1 hari sejak tanggal pengembalian
-     * (fallback updated_at); pengajuan baru otomatis menggantikannya.
+     * Pengajuan ditolak/dibatalkan tidak ditampilkan. Status "selesai" tampil
+     * selama sesi login tempat pertama kali dilihat, lalu hilang saat login
+     * berikutnya.
      */
     private function pengajuan(): ?array
     {
@@ -42,14 +42,30 @@ class DashboardController extends Controller
             return null;
         }
 
-        if ($p->status === 'selesai') {
-            $basis = $p->tanggal_pengembalian
-                ? Carbon::parse($p->tanggal_pengembalian)
-                : Carbon::parse($p->updated_at);
+        // Pengajuan final yang gagal tidak perlu mengisi dashboard.
+        if (in_array($p->status, ['ditolak', 'dibatalkan'], true)) {
+            return null;
+        }
 
-            if (Carbon::now()->greaterThan($basis->addDay())) {
+        if ($p->status === 'selesai') {
+            $key = 'dashboard_selesai_id';
+            $tampilDiSesiIni = session($key) === $p->id;
+
+            // Sudah pernah dilihat pada sesi sebelumnya: login baru = hilang.
+            if ($p->selesai_dilihat_at !== null && ! $tampilDiSesiIni) {
                 return null;
             }
+
+            // Tandai sekali, lalu biarkan tetap tampil sampai sesi berakhir.
+            // Pakai query dasar agar updated_at tidak ikut berubah (panel
+            // aktivitas admin memakai updated_at sebagai urutan/waktu).
+            if ($p->selesai_dilihat_at === null) {
+                Peminjaman::whereKey($p->getKey())->toBase()->update([
+                    'selesai_dilihat_at' => now(),
+                ]);
+            }
+
+            session([$key => $p->id]);
         }
 
         return [

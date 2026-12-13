@@ -14,6 +14,7 @@ class SimpanPengadaanItemsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'periode' => ['required', 'string', 'max:255'],
             'sumber' => ['required', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.barang_id' => ['required', 'exists:barangs,id'],

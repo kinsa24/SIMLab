@@ -51,10 +51,6 @@ const kembaliHref = props.kegiatan ? stafPath(`/admin/stok-opname/kegiatan/${pro
 // Tab Barang Baru / Barang Sisa
 const activeTab = ref<"pengadaan" | "bekas">("pengadaan");
 
-const labOptions = computed(() =>
-    props.laboratoriums.filter((lab) => !props.labTerpakai.includes(lab.id)).map((lab) => ({ id: lab.id, label: lab.nama_lab })),
-);
-
 // Sumber pengadaan: nilai form disimpan sebagai sumber + periode (teks),
 // dropdown memakai indeks opsi supaya bisa bolak-balik dengan mudah.
 const sumberOptions = computed(() => props.sumberPengadaans.map((sumber, index) => ({ id: index, label: sumber.nama })));
@@ -63,6 +59,26 @@ const sumberIndex = computed(() => {
     const index = props.sumberPengadaans.findIndex((s) => (s.sumber ?? "") === form.sumber && s.periode === form.periode);
 
     return index === -1 ? "" : index;
+});
+
+const sumberTerpilih = computed(() =>
+    sumberIndex.value === "" ? null : props.sumberPengadaans[Number(sumberIndex.value)] ?? null,
+);
+
+/**
+ * Laboratorium yang sudah diopname pada sumber terpilih tidak ditawarkan lagi.
+ * Data ini dikirim server per pilihan sumber, jadi halaman Create umum juga
+ * tahu lab mana yang sudah selesai di identitas tersebut.
+ */
+const labOptions = computed(() => {
+    const terpakai = new Set<number>([
+        ...props.labTerpakai,
+        ...(sumberTerpilih.value?.lab_terpakai ?? []),
+    ]);
+
+    return props.laboratoriums
+        .filter((lab) => !terpakai.has(lab.id))
+        .map((lab) => ({ id: lab.id, label: lab.nama_lab }));
 });
 
 const sumberLabel = computed(() => {
@@ -91,6 +107,15 @@ function updateSumber(value: number | string) {
         // itu, apa pun tanggal/jam yang dipilih — tiap laboratorium tetap bisa
         // memakai waktu opname sendiri tanpa membuat identitas baru.
         form.kegiatan_id = sumber.kegiatan_id ?? "";
+
+        // Lab yang sudah dipakai pada sumber baru tidak boleh tetap terpilih.
+        if (
+            form.laboratorium_id !== "" &&
+            !labOptions.value.some((lab) => lab.id === form.laboratorium_id)
+        ) {
+            form.laboratorium_id = "";
+            buildItems();
+        }
     }
 }
 
@@ -156,6 +181,7 @@ const adaAlat = computed(() => bekasItems.value.length > 0);
                             :sumber-index="sumberIndex"
                             :sumber-label="sumberLabel"
                             :kegiatan-locked="kegiatanLocked"
+                            sumber-readonly
                             :lab-options="labOptions"
                             :tanggal-opname="form.tanggal_opname"
                             :tanggal-error="form.errors.tanggal_opname"

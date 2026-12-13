@@ -191,6 +191,7 @@ class PengadaanDraftSelesaiTest extends TestCase
 
         // Ganti item: A tetap (jumlah baru), B baru — item lama dihapus-rewrite
         $this->put($url, [
+            'periode' => 'Januari 2026',
             'sumber' => 'PNBP',
             'items' => [
                 ['barang_id' => $a->id, 'jumlah' => 7],
@@ -217,6 +218,7 @@ class PengadaanDraftSelesaiTest extends TestCase
 
         // Simpan Draft: ganti item, tetap draft, stok tidak berubah — redirect ke halaman utama
         $this->from($url)->put("{$url}/simpan-draft", [
+            'periode' => 'Januari 2026',
             'sumber' => 'PNBP',
             'items' => [
                 ['barang_id' => $a->id, 'jumlah' => 6],
@@ -252,6 +254,7 @@ class PengadaanDraftSelesaiTest extends TestCase
         // Setelah selesai → ditolak
         $this->post("{$url}/selesai");
         $this->put("{$url}/simpan-draft", [
+            'periode' => 'Januari 2026',
             'sumber' => 'PNBP',
             'items' => [['barang_id' => $a->id, 'jumlah' => 9]],
         ])->assertSessionHas('error');
@@ -268,13 +271,14 @@ class PengadaanDraftSelesaiTest extends TestCase
         $url = "/admin/pengadaan/{$pengadaan->tanggal->toDateString()}/{$pengadaan->id}/simpan-selesai";
 
         // Items kosong → validasi gagal, status tetap draft
-        $this->put($url, ['sumber' => 'PNBP', 'items' => []])->assertSessionHasErrors('items');
+        $this->put($url, ['periode' => 'Januari 2026', 'sumber' => 'PNBP', 'items' => []])->assertSessionHasErrors('items');
         $this->assertSame('draft', $pengadaan->fresh()->status);
         $this->assertSame(5, $a->fresh()->stok);
 
         // Setelah selesai → ditolak
         $this->post("/admin/pengadaan/{$pengadaan->tanggal->toDateString()}/{$pengadaan->id}/selesai");
         $this->put($url, [
+            'periode' => 'Januari 2026',
             'sumber' => 'PNBP',
             'items' => [['barang_id' => $a->id, 'jumlah' => 9]],
         ])->assertSessionHas('error');
@@ -346,6 +350,47 @@ class PengadaanDraftSelesaiTest extends TestCase
 
         // Draft belum pernah mengubah stok — hapus tidak mengurangi stok
         $this->assertSame(5, $a->fresh()->stok);
+    }
+
+    public function test_simpan_draft_dapat_mengubah_periode(): void
+    {
+        $a = $this->buatBarang('A', 5);
+        $pengadaan = $this->buatPengadaanDraft();
+        BarangMasuk::create(['pengadaan_id' => $pengadaan->id, 'barang_id' => $a->id, 'jumlah' => 2]);
+
+        $url = "/admin/pengadaan/{$pengadaan->tanggal->toDateString()}/{$pengadaan->id}";
+
+        $this->put("{$url}/simpan-draft", [
+            'periode' => 'Februari 2026',
+            'sumber' => 'PNBP',
+            'items' => [
+                ['barang_id' => $a->id, 'jumlah' => 2],
+            ],
+        ])->assertRedirect(route('pengadaan.index'));
+
+        $this->assertSame('Februari 2026', $pengadaan->fresh()->periode);
+    }
+
+    public function test_simpan_selesai_dapat_mengubah_periode(): void
+    {
+        $a = $this->buatBarang('A', 5);
+        $pengadaan = $this->buatPengadaanDraft();
+        BarangMasuk::create(['pengadaan_id' => $pengadaan->id, 'barang_id' => $a->id, 'jumlah' => 2]);
+
+        $url = "/admin/pengadaan/{$pengadaan->tanggal->toDateString()}/{$pengadaan->id}/simpan-selesai";
+
+        $this->put($url, [
+            'periode' => 'Maret 2026',
+            'sumber' => 'PNBP',
+            'items' => [
+                ['barang_id' => $a->id, 'jumlah' => 2],
+            ],
+        ])->assertRedirect(route('pengadaan.index'));
+
+        $pengadaan->refresh();
+
+        $this->assertSame('Maret 2026', $pengadaan->periode);
+        $this->assertSame('selesai', $pengadaan->status);
     }
 
     public function test_destroy_selesai_ditolak(): void

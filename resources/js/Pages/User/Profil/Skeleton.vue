@@ -44,7 +44,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                             class="grid gap-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-4"
                         >
                             <Skeleton class="h-3 w-20" />
-                            <Skeleton class="h-10 w-full rounded-lg" />
+                            <Skeleton class="h-9 w-full rounded-lg" />
                         </div>
                     </div>
                 </div>
@@ -59,7 +59,7 @@ import SkeletonPageHero from "@/Components/Skeleton/SkeletonPageHero.vue";
                         <!-- Mahasiswa: hanya ubah password (tanpa kolom identitas), dengan pengingat -->
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <Skeleton class="h-3 w-72 max-w-full" />
-                            <Skeleton class="h-10 w-40 shrink-0 rounded-lg" />
+                            <Skeleton class="h-9 w-40 shrink-0 rounded-lg" />
                         </div>
                     </div>
                 </div>
