@@ -23,6 +23,15 @@ class SecurityHeaders
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $response->headers->remove('X-Powered-By');
 
+        // PDF wajib diambil segar dari server. Tanpa header ini browser bisa
+        // menampilkan salinan lama (mis. surat bebas lab yang namanya baru
+        // diperbaiki admin) walau URL-nya sama.
+        if (str_contains((string) $response->headers->get('Content-Type'), 'application/pdf')) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+        }
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

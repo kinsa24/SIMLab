@@ -199,6 +199,10 @@ class BebasLabSmokeTest extends TestCase
 
         $this->assertStringStartsWith('inline;', $disposition);
         $this->assertStringContainsString('BebasLab_Test Mhs.pdf', $disposition);
+
+        // Surat selalu diambil segar: browser tidak boleh pakai salinan lama.
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('cache-control'));
+        $response->assertHeader('pragma', 'no-cache');
     }
 
     public function test_nama_berkas_membuang_karakter_tidak_sah(): void

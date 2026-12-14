@@ -17,6 +17,7 @@ import SkeletonTabs from "@/Components/Skeleton/SkeletonTabs.vue";
             :columns="[
                 { width: '56px', align: 'center', bar: 'mx-auto h-3 w-5' },
                 {},
+                { width: '140px' },
                 {},
                 {},
                 { width: '104px', align: 'center', bar: 'mx-auto h-5 w-16 rounded-lg' },

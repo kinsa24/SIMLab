@@ -254,6 +254,7 @@ Route::prefix('admin')->middleware('admin')->group(function () use ($ruteStaf) {
     Route::get('/users/mahasiswa', [UserAdminController::class, 'mahasiswaIndex'])->name('admin.users.mahasiswa.index');
     Route::post('/users/mahasiswa', [UserAdminController::class, 'mahasiswaStore'])->name('admin.users.mahasiswa.store');
     Route::put('/users/mahasiswa/{mahasiswa}', [UserAdminController::class, 'mahasiswaUpdate'])->name('admin.users.mahasiswa.update');
+    Route::delete('/users/mahasiswa/{mahasiswa}', [UserAdminController::class, 'mahasiswaDestroy'])->name('admin.users.mahasiswa.destroy');
     Route::post('/users/mahasiswa/{mahasiswa}/reset-password', [UserAdminController::class, 'mahasiswaResetPassword'])
         ->middleware('throttle:reset-password')
         ->name('admin.users.mahasiswa.reset-password');

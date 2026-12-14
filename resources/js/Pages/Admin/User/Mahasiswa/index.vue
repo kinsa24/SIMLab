@@ -4,9 +4,10 @@ import AdminLayout from "@/Layouts/AdminLayouts/index.vue";
 import { Head } from "@inertiajs/vue3";
 import SearchBar from "@/Components/Search/SearchBar.vue";
 import HeroButton from "@/Components/Button/HeroButton.vue";
-import { Plus, SquarePen, KeyRound } from "lucide-vue-next";
+import { Plus, SquarePen, KeyRound, Trash2 } from "lucide-vue-next";
 import ActionDropdown from "@/Components/Dropdown/ActionDropdown.vue";
 import ActionDropdownItem from "@/Components/Dropdown/ActionDropdownItem.vue";
+import ConfirmDialog from "@/Components/Modal/ConfirmDialog.vue";
 import DataTable from "@/Components/Table/DataTable.vue";
 import PageHero from "@/Components/Hero/PageHero.vue";
 import FilterDropdown from "@/Components/Select/FilterDropdown.vue";
@@ -47,6 +48,10 @@ const {
     openEditModal,
     closeModal,
     submit,
+    showDeleteDialog,
+    itemToDelete,
+    openDeleteDialog,
+    confirmDelete,
 } = useUserMahasiswa(toRef(props, "users"), toRef(props, "userMeta"));
 
 const {
@@ -81,11 +86,13 @@ const {
                 :columns="[
                     { label: 'No', align: 'center', width: '56px' },
                     'Nama',
+                    { label: 'No. HP', width: '140px' },
                     'Prodi',
                     'Email',
                     { label: 'Status', align: 'center', width: '104px' },
                     { label: 'Aksi', align: 'center', width: '72px' },
                 ]"
+                min-width="64rem"
                 :total="total"
                 :current-page="currentPage"
                 :total-pages="totalPages"
@@ -117,6 +124,8 @@ const {
                             }}</span>
                         </td>
 
+                        <td class="!whitespace-nowrap tabular-nums !text-gray-600 dark:!text-gray-300">{{ item.no_hp ?? "" }}</td>
+
                         <td class="!text-gray-600 dark:!text-gray-300">{{ item.prodi ?? "-" }}</td>
 
                         <td>
@@ -142,6 +151,12 @@ const {
                             <ActionDropdown>
                                 <ActionDropdownItem :icon="SquarePen" label="Edit" @click="openEditModal(item)" />
                                 <ActionDropdownItem :icon="KeyRound" label="Reset Password" @click="openResetPassword(item)" />
+                                <ActionDropdownItem
+                                    :icon="Trash2"
+                                    label="Hapus"
+                                    variant="danger"
+                                    @click="openDeleteDialog(item)"
+                                />
                             </ActionDropdown>
                         </td>
                     </tr>
@@ -170,6 +185,14 @@ const {
             @cancel="cancelResetPassword"
             @close="closeResetPassword"
             @copy="copyResetPassword"
+        />
+        <ConfirmDialog
+            v-model:open="showDeleteDialog"
+            title="Hapus Mahasiswa?"
+            :description="`Akun ${itemToDelete?.nama_lengkap ?? ''} (${itemToDelete?.identifier ?? ''}) beserta riwayat peminjaman, permintaan barang, feedback, dan surat bebas lab akan dihapus permanen. QR surat yang sudah dibagikan tidak berlaku lagi. Penghapusan ditolak bila masih ada peminjaman yang belum selesai.`"
+            confirm-label="Hapus"
+            danger
+            @confirm="confirmDelete"
         />
     </AdminLayout>
 </template>

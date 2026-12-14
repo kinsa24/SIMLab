@@ -146,35 +146,33 @@ watch(
                     membuat password sementara.
                 </p>
 
-                <!-- no_hp & alamat milik mahasiswa (input sendiri saat finalisasi
-                     surat bebas lab): admin tidak mengedit, hanya dipantau -->
+                <!-- no_hp & alamat: diisi mahasiswa saat finalisasi surat bebas
+                     lab. Setelah surat terbit, admin boleh mengoreksinya. -->
                 <template v-if="editing?.surat_bebas_lab_exists">
-                    <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">
-                        <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
-                            Diisi mahasiswa sendiri saat finalisasi surat bebas lab.
-                        </p>
-                        <div class="space-y-3">
-                            <div>
-                                <InputLabel for="no_hp_readonly" value="Kontak" />
-                                <TextInput
-                                    id="no_hp_readonly"
-                                    :value="editing.no_hp ?? '-'"
-                                    type="text"
-                                    class="mt-1.5 block w-full text-xs opacity-70"
-                                    disabled
-                                />
-                            </div>
-                            <div>
-                                <InputLabel for="alamat_readonly" value="Alamat" />
-                                <textarea
-                                    id="alamat_readonly"
-                                    :value="editing.alamat ?? '-'"
-                                    rows="2"
-                                    class="mt-1.5 block w-full resize-none rounded-md border-gray-300 text-xs opacity-70 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-                                    disabled
-                                />
-                            </div>
-                        </div>
+                    <div>
+                        <InputLabel for="no_hp" value="No. HP" />
+                        <TextInput
+                            id="no_hp"
+                            v-model="form.no_hp"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="15"
+                            class="mt-1.5 block w-full text-xs tabular-nums"
+                            placeholder="08xxxxxxxxxx"
+                        />
+                        <InputError :message="form.errors.no_hp" />
+                    </div>
+
+                    <div>
+                        <InputLabel for="alamat" value="Alamat" />
+                        <textarea
+                            id="alamat"
+                            v-model="form.alamat"
+                            rows="2"
+                            maxlength="100"
+                            class="mt-1.5 block w-full resize-none rounded-md border-gray-300 text-xs shadow-sm transition-colors focus:border-[#395D93] focus:ring-[#395D93] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                        ></textarea>
+                        <InputError :message="form.errors.alamat" />
                     </div>
                 </template>
 

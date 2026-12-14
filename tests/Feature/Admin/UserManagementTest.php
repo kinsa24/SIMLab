@@ -3,13 +3,21 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Admin\Admin;
+use App\Models\Admin\Feedback;
+use App\Models\Admin\FeedbackKategori;
+use App\Models\Admin\FeedbackPertanyaan;
+use App\Models\Admin\JenisBarang;
+use App\Models\Admin\Peminjaman;
+use App\Models\Admin\RequestBarang;
 use App\Models\Dosen;
 use App\Models\Mahasiswa;
+use App\Models\PasswordOtp;
 use App\Models\SuratSignature;
 use App\Support\LoginThrottle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class UserManagementTest extends TestCase
@@ -71,6 +79,22 @@ class UserManagementTest extends TestCase
         ]);
     }
 
+    private function buatPeminjaman(
+        Mahasiswa $mahasiswa,
+        string $status,
+        ?string $filePendukung = null,
+    ): Peminjaman {
+        return Peminjaman::create([
+            'user_type' => 'mahasiswa',
+            'user_id' => $mahasiswa->id,
+            'tujuan' => 'praktikum',
+            'tanggal_pinjam' => today()->toDateString(),
+            'tanggal_rencana_kembali' => today()->toDateString(),
+            'file_pendukung' => $filePendukung,
+            'status' => $status,
+        ]);
+    }
+
     /* ------------------------------------------------------------------
      | Halaman Mahasiswa (read/update)
      * ------------------------------------------------------------------ */
@@ -110,12 +134,50 @@ class UserManagementTest extends TestCase
             'email' => 'budi@example.com',
         ]);
 
-        // no_hp & alamat tidak boleh berubah dari UI admin (data milik mahasiswa)
+        // no_hp & alamat tidak boleh berubah dari UI admin selama surat
+        // bebas lab belum terbit (data milik mahasiswa).
         $this->assertSame('081234567890', $diperbarui->no_hp);
         $this->assertSame('Jalan Contoh No. 1', $diperbarui->alamat);
     }
 
-    public function test_input_no_hp_dan_alamat_admin_diabaikan(): void
+    public function test_update_mahasiswa_menyinkronkan_snapshot_surat_bebas_lab(): void
+    {
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+        $mahasiswa->update(['no_hp' => '081234567890', 'alamat' => 'Jalan Contoh No. 1']);
+
+        $surat = $this->terbitkanBebasLab($mahasiswa);
+        $surat->update([
+            'detail' => [
+                ...$surat->detail,
+                'alamat' => $mahasiswa->alamat,
+                'no_hp' => $mahasiswa->no_hp,
+            ],
+        ]);
+
+        $this->put("/admin/users/mahasiswa/{$mahasiswa->id}", [
+            'identifier' => '220209502167',
+            'nama_lengkap' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'prodi' => 'Teknik Komputer',
+        ])->assertRedirect();
+
+        $diperbarui = $surat->fresh();
+        $detail = $diperbarui->detail;
+
+        // Nama & NIM salah ketik di surat lama ikut diperbaiki admin.
+        $this->assertSame('Budi Santoso', $detail['nama_lengkap']);
+        $this->assertSame('220209502167', $detail['identifier']);
+
+        // Data milik mahasiswa (input saat finalisasi) tidak berubah.
+        $this->assertSame('Jalan Contoh No. 1', $detail['alamat']);
+        $this->assertSame('081234567890', $detail['no_hp']);
+
+        // Token & status surat tetap, jadi QR verifikasi lama tetap sah.
+        $this->assertSame('valid', $diperbarui->status);
+        $this->assertSame($surat->token, $diperbarui->token);
+    }
+
+    public function test_input_no_hp_dan_alamat_admin_diabaikan_saat_belum_bebas_lab(): void
     {
         $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
 
@@ -126,6 +188,61 @@ class UserManagementTest extends TestCase
             'no_hp' => '089999999999',
             'alamat' => 'Alamat Admin',
         ])->assertRedirect();
+
+        $diperbarui = $mahasiswa->fresh();
+        $this->assertNull($diperbarui->no_hp);
+        $this->assertNull($diperbarui->alamat);
+    }
+
+    public function test_no_hp_dan_alamat_bisa_diedit_admin_setelah_bebas_lab(): void
+    {
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+        $mahasiswa->update(['no_hp' => '081234567890', 'alamat' => 'Jalan Lama No. 1']);
+
+        $surat = $this->terbitkanBebasLab($mahasiswa);
+        $surat->update([
+            'detail' => [
+                ...$surat->detail,
+                'alamat' => $mahasiswa->alamat,
+                'no_hp' => $mahasiswa->no_hp,
+            ],
+        ]);
+
+        $this->put("/admin/users/mahasiswa/{$mahasiswa->id}", [
+            'identifier' => $mahasiswa->identifier,
+            'nama_lengkap' => 'Budi Santoso',
+            'prodi' => 'Teknik Komputer',
+            'no_hp' => '089876543210',
+            'alamat' => 'Jalan Baru No. 2',
+        ])->assertRedirect();
+
+        $diperbarui = $mahasiswa->fresh();
+        $this->assertSame('089876543210', $diperbarui->no_hp);
+        $this->assertSame('Jalan Baru No. 2', $diperbarui->alamat);
+
+        // Surat yang sudah terbit ikut memakai data terbaru (snapshot).
+        $detail = $surat->fresh()->detail;
+        $this->assertSame('Budi Santoso', $detail['nama_lengkap']);
+        $this->assertSame('089876543210', $detail['no_hp']);
+        $this->assertSame('Jalan Baru No. 2', $detail['alamat']);
+
+        // Token & status tetap: QR verifikasi lama tetap sah.
+        $this->assertSame('valid', $surat->fresh()->status);
+        $this->assertSame($surat->token, $surat->fresh()->token);
+    }
+
+    public function test_validasi_no_hp_dan_alamat_setelah_bebas_lab(): void
+    {
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+        $this->terbitkanBebasLab($mahasiswa);
+
+        $this->put("/admin/users/mahasiswa/{$mahasiswa->id}", [
+            'identifier' => $mahasiswa->identifier,
+            'nama_lengkap' => 'Budi Santoso',
+            'prodi' => 'Teknik Komputer',
+            'no_hp' => 'bukan-nomor',
+            'alamat' => str_repeat('a', 101),
+        ])->assertSessionHasErrors(['no_hp', 'alamat']);
 
         $diperbarui = $mahasiswa->fresh();
         $this->assertNull($diperbarui->no_hp);
@@ -175,16 +292,34 @@ class UserManagementTest extends TestCase
     public function test_status_bebas_lab_terpantau_di_halaman_mahasiswa(): void
     {
         $aktif = $this->buatMahasiswa('123456789012', 'Budi');
+        $aktif->forceFill(['created_at' => now()->subDay()])->save();
+
         $bebasLab = $this->buatMahasiswa('220209502167', 'Sinta');
         $this->terbitkanBebasLab($bebasLab);
 
+        // Urutan tabel: terbaru di atas, terlepas dari status Bebas Lab.
         $this->get('/admin/users/mahasiswa')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->where('users.0.id', $aktif->id)
-                ->where('users.0.surat_bebas_lab_exists', false)
-                ->where('users.1.id', $bebasLab->id)
-                ->where('users.1.surat_bebas_lab_exists', true));
+                ->where('users.0.id', $bebasLab->id)
+                ->where('users.0.surat_bebas_lab_exists', true)
+                ->where('users.1.id', $aktif->id)
+                ->where('users.1.surat_bebas_lab_exists', false));
+    }
+
+    public function test_daftar_mahasiswa_terbaru_di_atas(): void
+    {
+        $lama = $this->buatMahasiswa('123456789012', 'Ahmad');
+        $lama->forceFill(['created_at' => now()->subDay()])->save();
+
+        $baru = $this->buatMahasiswa('220209502167', 'Zulkifli');
+
+        // Bukan urutan abjad: yang paling baru regis tampil paling atas.
+        $this->get('/admin/users/mahasiswa')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('users.0.id', $baru->id)
+                ->where('users.1.id', $lama->id));
     }
 
     public function test_filter_status_mahasiswa(): void
@@ -480,6 +615,120 @@ class UserManagementTest extends TestCase
 
         $this->postJson("/admin/users/mahasiswa/{$mahasiswa->id}/reset-password")
             ->assertRedirect(route('login'));
+    }
+
+    /* ------------------------------------------------------------------
+     | Hapus mahasiswa (hard delete seluruh data)
+     * ------------------------------------------------------------------ */
+
+    public function test_hapus_mahasiswa_menghapus_akun_dan_seluruh_datanya(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+        $mahasiswa->update([
+            'email' => 'budi@example.com',
+            'foto_profil' => '/storage/foto-profil/'.$mahasiswa->id.'.jpg',
+        ]);
+
+        $fotoPath = 'foto-profil/'.$mahasiswa->id.'.jpg';
+        Storage::disk('public')->put($fotoPath, 'foto');
+        Storage::disk('local')->put('peminjaman-pendukung/budi.pdf', 'pdf');
+        Storage::disk('local')->put('request-barang/budi.jpg', 'jpg');
+
+        $surat = $this->terbitkanBebasLab($mahasiswa);
+        $peminjaman = $this->buatPeminjaman($mahasiswa, 'selesai', 'peminjaman-pendukung/budi.pdf');
+
+        $jenis = JenisBarang::create([
+            'nama_jenis' => 'Sensor',
+            'wajib_dikembalikan' => true,
+        ]);
+
+        $request = RequestBarang::create([
+            'user_type' => 'mahasiswa',
+            'user_id' => $mahasiswa->id,
+            'jenis_id' => $jenis->id,
+            'nama_barang' => 'Sensor Suhu DHT22',
+            'jumlah' => 1,
+            'kebutuhan' => 'penelitian',
+            'foto' => 'request-barang/budi.jpg',
+            'status' => 'menunggu',
+        ]);
+
+        $otp = PasswordOtp::create([
+            'user_type' => 'mahasiswa',
+            'user_id' => $mahasiswa->id,
+            'email' => $mahasiswa->email,
+            'purpose' => PasswordOtp::PURPOSE_RESET_PASSWORD,
+            'otp_hash' => Hash::make('123456'),
+            'expires_at' => now()->addMinutes(10),
+            'last_sent_at' => now(),
+        ]);
+
+        $kategori = FeedbackKategori::create(['nama' => 'Sarana Lab']);
+        $pertanyaan = FeedbackPertanyaan::create([
+            'feedback_kategori_id' => $kategori->id,
+            'pertanyaan' => 'Bagaimana sarana laboratorium?',
+        ]);
+        $feedback = Feedback::create([
+            'user_type' => 'mahasiswa',
+            'user_id' => $mahasiswa->id,
+            'feedback_kategori_id' => $kategori->id,
+            'masukan' => 'Mantap',
+        ]);
+
+        $feedback->jawaban()->create([
+            'feedback_pertanyaan_id' => $pertanyaan->id,
+            'pertanyaan' => $pertanyaan->pertanyaan,
+            'nilai' => 5,
+        ]);
+
+        $this->delete("/admin/users/mahasiswa/{$mahasiswa->id}")
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        // Semua baris milik mahasiswa hilang permanen.
+        $this->assertDatabaseMissing('mahasiswas', ['id' => $mahasiswa->id]);
+        $this->assertDatabaseMissing('surat_signatures', ['id' => $surat->id]);
+        $this->assertDatabaseMissing('peminjamans', ['id' => $peminjaman->id]);
+        $this->assertDatabaseMissing('request_barangs', ['id' => $request->id]);
+        $this->assertDatabaseMissing('password_otps', ['id' => $otp->id]);
+        $this->assertDatabaseMissing('feedbacks', ['id' => $feedback->id]);
+        $this->assertDatabaseMissing('feedback_jawabans', ['feedback_id' => $feedback->id]);
+
+        // File ikut dibersihkan dari storage.
+        Storage::disk('public')->assertMissing($fotoPath);
+        Storage::disk('local')->assertMissing('peminjaman-pendukung/budi.pdf');
+        Storage::disk('local')->assertMissing('request-barang/budi.jpg');
+    }
+
+    public function test_hapus_mahasiswa_diblokir_saat_pinjaman_belum_selesai(): void
+    {
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+        $surat = $this->terbitkanBebasLab($mahasiswa);
+        $peminjaman = $this->buatPeminjaman($mahasiswa, 'dipinjam');
+
+        $this->delete("/admin/users/mahasiswa/{$mahasiswa->id}")
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        // Tidak ada yang terhapus, termasuk surat bebas lab.
+        $this->assertDatabaseHas('mahasiswas', ['id' => $mahasiswa->id]);
+        $this->assertDatabaseHas('surat_signatures', ['id' => $surat->id]);
+        $this->assertDatabaseHas('peminjamans', ['id' => $peminjaman->id]);
+    }
+
+    public function test_tamu_tidak_bisa_menghapus_mahasiswa(): void
+    {
+        $mahasiswa = $this->buatMahasiswa('123456789012', 'Budi');
+
+        auth('admin')->logout();
+
+        $this->delete("/admin/users/mahasiswa/{$mahasiswa->id}")
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('mahasiswas', ['id' => $mahasiswa->id]);
     }
 
     /* ------------------------------------------------------------------

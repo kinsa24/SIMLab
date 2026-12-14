@@ -5,14 +5,16 @@ import { useMasterCrud } from "@/composables/useMasterCrud";
 // Kelola User - Mahasiswa
 // Create + edit oleh admin; registrasi mandiri tetap tersedia.
 // Password hanya diisi saat create.
-// no_hp & alamat milik input mahasiswa sendiri saat finalisasi
-// surat bebas lab — tidak dikirim dari UI admin.
+// no_hp & alamat diisi mahasiswa saat finalisasi surat bebas lab; admin
+// hanya bisa mengoreksinya setelah surat terbit (dijaga di modal + server).
 
 export interface MahasiswaUserForm {
     identifier: string;
     nama_lengkap: string;
     email: string;
     prodi: string;
+    no_hp: string;
+    alamat: string;
     password: string;
     password_confirmation: string;
 }
@@ -38,6 +40,8 @@ export function useUserMahasiswa(users: Ref<User[]>, meta: Ref<PaginatorMeta>) {
             nama_lengkap: "",
             email: "",
             prodi: "",
+            no_hp: "",
+            alamat: "",
             password: "",
             password_confirmation: "",
         },
@@ -46,6 +50,8 @@ export function useUserMahasiswa(users: Ref<User[]>, meta: Ref<PaginatorMeta>) {
             nama_lengkap: user.nama_lengkap,
             email: user.email ?? "",
             prodi: user.prodi ?? "",
+            no_hp: user.no_hp ?? "",
+            alamat: user.alamat ?? "",
             password: "",
             password_confirmation: "",
         }),

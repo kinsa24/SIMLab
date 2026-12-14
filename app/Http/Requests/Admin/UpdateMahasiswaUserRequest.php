@@ -32,8 +32,11 @@ class UpdateMahasiswaUserRequest extends FormRequest
                 Rule::unique('mahasiswas', 'email')->ignore($userId),
             ],
             'prodi' => ['required', 'string', Rule::in(array_values(config('prodi.prodi')))],
-            // no_hp & alamat tidak boleh diubah admin: datanya milik input
-            // mahasiswa sendiri saat finalisasi surat bebas lab.
+            // no_hp & alamat diisi mahasiswa saat finalisasi surat bebas lab.
+            // Admin baru boleh mengoreksinya setelah surat terbit (dijaga di
+            // controller, bukan di sini, agar pesannya jelas).
+            'no_hp' => ['nullable', 'string', 'regex:/^[0-9]{9,15}$/'],
+            'alamat' => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -49,6 +52,8 @@ class UpdateMahasiswaUserRequest extends FormRequest
             'email.unique' => 'Email sudah terdaftar.',
             'prodi.required' => 'Prodi wajib dipilih.',
             'prodi.in' => 'Prodi tidak valid.',
+            'no_hp.regex' => 'No. HP harus berupa 9-15 digit angka.',
+            'alamat.max' => 'Alamat maksimal 100 karakter.',
         ];
     }
 }
